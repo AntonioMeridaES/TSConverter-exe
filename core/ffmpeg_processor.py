@@ -110,10 +110,10 @@ class SequenceWorker(QThread):
                 
                 temp_ts_path = os.path.join(temp_dir, f"segment_{i:04d}.ts")
                 
-                # Resolución de FFmpeg robusta para PyInstaller
+                # Resolución de FFmpeg robusta para PyInstaller (Multiplataforma)
                 if getattr(sys, 'frozen', False):
-                    # Si estamos en el .exe, buscar en la carpeta temporal interna
-                    ffmpeg_exe = os.path.join(sys._MEIPASS, "ffmpeg.exe")
+                    ext = ".exe" if os.name == 'nt' else ""
+                    ffmpeg_exe = os.path.join(sys._MEIPASS, f"ffmpeg{ext}")
                 else:
                     ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
                 
@@ -146,7 +146,8 @@ class SequenceWorker(QThread):
                     try:
                         # Resolución de FFmpeg robusta para PyInstaller
                         if getattr(sys, 'frozen', False):
-                            ffmpeg_exe_probe = os.path.join(sys._MEIPASS, "ffmpeg.exe")
+                            ext = ".exe" if os.name == 'nt' else ""
+                            ffmpeg_exe_probe = os.path.join(sys._MEIPASS, f"ffmpeg{ext}")
                         else:
                             ffmpeg_exe_probe = imageio_ffmpeg.get_ffmpeg_exe()
                             
@@ -254,7 +255,8 @@ class MediaProcessor:
         valid_in = MediaProcessor.validate_file(input_file, ['.mp4', '.avi', '.mkv', '.mov', '.ts', '.wmv', '.flv'])
         
         if getattr(sys, 'frozen', False):
-            ffmpeg_exe = os.path.join(sys._MEIPASS, "ffmpeg.exe")
+            ext = ".exe" if os.name == 'nt' else ""
+            ffmpeg_exe = os.path.join(sys._MEIPASS, f"ffmpeg{ext}")
         else:
             ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
         return [
@@ -283,7 +285,8 @@ class MediaProcessor:
         """Convierte un vídeo sin audio inyectando una pista de silencio para no romper la concatenación"""
         valid_in = MediaProcessor.validate_file(input_file, ['.mp4', '.avi', '.mkv', '.mov', '.ts', '.wmv', '.flv'])
         if getattr(sys, 'frozen', False):
-            ffmpeg_exe = os.path.join(sys._MEIPASS, "ffmpeg.exe")
+            ext = ".exe" if os.name == 'nt' else ""
+            ffmpeg_exe = os.path.join(sys._MEIPASS, f"ffmpeg{ext}")
         else:
             ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
         return [
@@ -364,7 +367,8 @@ class MediaProcessor:
         """Returns safe command list to create carousel from images and audio for MD HD EASY modulator"""
         # We use -safe 0 to allow absolute paths in the concat file
         if getattr(sys, 'frozen', False):
-            ffmpeg_exe = os.path.join(sys._MEIPASS, "ffmpeg.exe")
+            ext = ".exe" if os.name == 'nt' else ""
+            ffmpeg_exe = os.path.join(sys._MEIPASS, f"ffmpeg{ext}")
         else:
             ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
         
