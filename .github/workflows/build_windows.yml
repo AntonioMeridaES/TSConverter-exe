@@ -1,0 +1,50 @@
+name: Build Windows Executable
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install PyQt5 pyinstaller imageio-ffmpeg Pillow
+        
+    - name: Get FFmpeg from imageio-ffmpeg
+      shell: pwsh
+      run: |
+        # Localizar el binario en Windows
+        $FFMPEG_EXE = python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
+        echo "FFMPEG_EXE=$FFMPEG_EXE" >> $env:GITHUB_ENV
+        # Copiarlo a la raíz para que PyInstaller lo vea
+        copy "$FFMPEG_EXE" "ffmpeg.exe"
+        
+    - name: Build with PyInstaller
+      run: |
+        python -m PyInstaller `
+          --onefile `
+          --windowed `
+          --name "EKConverter_win" `
+          --icon="icon.png" `
+          --add-data "icon.png;." `
+          --add-data "ffmpeg.exe;." `
+          --clean `
+          main.py
+        
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: EKConverter-Windows
+        path: dist/EKConverter_win.exe
