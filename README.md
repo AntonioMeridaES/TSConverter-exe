@@ -23,7 +23,14 @@ La aplicación está configurada para cumplir con los siguientes estándares de 
 
 ### Requisitos previos
 - Python 3.12+
-- FFmpeg instalado y configurado en el PATH del sistema.
+- FFmpeg instalado y configurado en el PATH del sistema (necesario para el procesamiento de vídeo).
+
+### Guía rápida para nuevos equipos
+Si descargas este proyecto en un PC nuevo, sigue estos pasos:
+1. Instala **Python**.
+2. Instala **FFmpeg** y asegúrate de que puedes escribir `ffmpeg` en la terminal.
+3. Instala las librerías del proyecto: `pip install -r requirements.txt`.
+4. Ya puedes ejecutar la app con `python main.py`.
 
 ### Configuración del entorno
 ```powershell
