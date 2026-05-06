@@ -1,5 +1,6 @@
 import subprocess
 import os
+import sys
 import tempfile
 import re
 import imageio_ffmpeg
@@ -108,7 +109,13 @@ class SequenceWorker(QThread):
                 is_image = ext in ['.png', '.jpg', '.jpeg', '.bmp']
                 
                 temp_ts_path = os.path.join(temp_dir, f"segment_{i:04d}.ts")
-                ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+                
+                # Resolución de FFmpeg robusta para PyInstaller
+                if getattr(sys, 'frozen', False):
+                    # Si estamos en el .exe, buscar en la carpeta temporal interna
+                    ffmpeg_exe = os.path.join(sys._MEIPASS, "ffmpeg.exe")
+                else:
+                    ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
                 
                 if is_image:
                     self.log.emit("-> Estandarizando imagen...")
@@ -137,7 +144,13 @@ class SequenceWorker(QThread):
                     # Detectar si el vídeo tiene pista de audio
                     has_audio = False
                     try:
-                        probe_cmd = [ffmpeg_exe, "-hide_banner", "-i", item]
+                        # Resolución de FFmpeg robusta para PyInstaller
+                        if getattr(sys, 'frozen', False):
+                            ffmpeg_exe_probe = os.path.join(sys._MEIPASS, "ffmpeg.exe")
+                        else:
+                            ffmpeg_exe_probe = imageio_ffmpeg.get_ffmpeg_exe()
+                            
+                        probe_cmd = [ffmpeg_exe_probe, "-hide_banner", "-i", item]
                         probe = subprocess.run(probe_cmd, stderr=subprocess.PIPE, universal_newlines=True, creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
                         if "Audio:" in probe.stderr:
                             has_audio = True
@@ -240,7 +253,10 @@ class MediaProcessor:
         # Validate input file to prevent vulnerabilities
         valid_in = MediaProcessor.validate_file(input_file, ['.mp4', '.avi', '.mkv', '.mov', '.ts', '.wmv', '.flv'])
         
-        ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+        if getattr(sys, 'frozen', False):
+            ffmpeg_exe = os.path.join(sys._MEIPASS, "ffmpeg.exe")
+        else:
+            ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
         return [
             ffmpeg_exe, "-y", "-i", valid_in,
             # Forzar resolución a 1080p, 30fps estables y pixel format estándar para compatibilidad DVB
@@ -266,7 +282,10 @@ class MediaProcessor:
     def get_convert_command_with_silent_audio(input_file, output_file):
         """Convierte un vídeo sin audio inyectando una pista de silencio para no romper la concatenación"""
         valid_in = MediaProcessor.validate_file(input_file, ['.mp4', '.avi', '.mkv', '.mov', '.ts', '.wmv', '.flv'])
-        ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+        if getattr(sys, 'frozen', False):
+            ffmpeg_exe = os.path.join(sys._MEIPASS, "ffmpeg.exe")
+        else:
+            ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
         return [
             ffmpeg_exe, "-y", "-i", valid_in,
             "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
@@ -344,7 +363,10 @@ class MediaProcessor:
     def get_carousel_command(concat_file, audio_file, output_file):
         """Returns safe command list to create carousel from images and audio for MD HD EASY modulator"""
         # We use -safe 0 to allow absolute paths in the concat file
-        ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+        if getattr(sys, 'frozen', False):
+            ffmpeg_exe = os.path.join(sys._MEIPASS, "ffmpeg.exe")
+        else:
+            ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
         
         command = [
             ffmpeg_exe, "-y", 
