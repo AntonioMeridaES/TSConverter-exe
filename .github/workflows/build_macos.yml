@@ -35,16 +35,17 @@ jobs:
     - name: Build with PyInstaller
       run: |
         python -m PyInstaller --clean EKConverter.spec
-        
-    - name: Create ZIP for macOS
+
+    - name: Prepare Artifact
       run: |
-        cd dist
-        zip -r ../EKConverter_macOS.zip EKConverter.app
+        mkdir payload
+        mv dist/EKConverter.app payload/
         
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
       with:
         name: EKConverter-macOS
-        path: EKConverter_macOS.zip
+        path: payload/
+
 
 
