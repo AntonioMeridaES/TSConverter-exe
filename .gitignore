@@ -26,9 +26,9 @@ MANIFEST
 # PyInstaller
 #  Usually these files are written by a python script, and contain the bin and dist paths
 *.manifest
-*.spec
 
 # Installer logs
+
 pip-log.txt
 pip-delete-this-directory.txt
 
