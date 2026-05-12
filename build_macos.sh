@@ -17,18 +17,15 @@ echo "[1/3] Instalando dependencias..."
 pip3 install PyQt5 pyinstaller
 
 # Construir app bundle
-echo "[2/3] Construyendo aplicación..."
-python3 -m PyInstaller \
-    --onefile \
-    --windowed \
-    --name "EKConverter" \
-    --clean \
-    main.py
+echo "[2/3] Construyendo aplicación (.app)..."
+python3 -m PyInstaller --clean EKConverter.spec
+
 
 echo "[3/3] ¡Build completado!"
 echo ""
-echo "Aplicación generada en: dist/EKConverter"
-echo "Para ejecutar: ./dist/EKConverter"
+echo "Aplicación generada en: dist/EKConverter.app"
+echo "Para ejecutar: Abre la carpeta 'dist' y haz doble clic en EKConverter.app"
+
 echo ""
 echo "NOTA: Asegúrate de tener FFmpeg instalado:"
 echo "  brew install ffmpeg"
