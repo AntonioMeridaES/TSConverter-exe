@@ -171,8 +171,38 @@ class SequenceWorker(QThread):
                     creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
                 )
                 
+                def parse_time(time_str):
+                    try:
+                        parts = time_str.split(':')
+                        if len(parts) == 3:
+                            h, m, s = parts
+                            return int(h) * 3600 + int(m) * 60 + float(s)
+                    except:
+                        pass
+                    return 0
+
+                duration_regex = re.compile(r"Duration: (\d{2}:\d{2}:\d{2}\.\d+)")
+                time_regex = re.compile(r"time=(\d{2}:\d{2}:\d{2}\.\d+)")
+                item_duration = self.image_duration if is_image else 0
+                
                 for line in self.process.stdout:
-                    pass # Keep log clean, only major steps
+                    line_stripped = line.strip()
+                    if not item_duration:
+                        dur_match = duration_regex.search(line_stripped)
+                        if dur_match:
+                            item_duration = parse_time(dur_match.group(1))
+                            
+                    if item_duration:
+                        time_match = time_regex.search(line_stripped)
+                        if time_match:
+                            current_time = parse_time(time_match.group(1))
+                            item_percent = current_time / item_duration
+                            item_percent = min(max(item_percent, 0.0), 1.0)
+                            
+                            base_progress = (i / (total_items + 1)) * 100
+                            added_progress = (item_percent * 100) / (total_items + 1)
+                            self.progress.emit(int(base_progress + added_progress))
+
                 self.process.wait()
                 
                 if self.process.returncode != 0:
@@ -180,7 +210,7 @@ class SequenceWorker(QThread):
                     
                 temp_ts_files.append(temp_ts_path)
                 
-                # Update progress
+                # Update progress at end of item
                 base_progress = int(((i + 1) / (total_items + 1)) * 100)
                 self.progress.emit(base_progress)
 
