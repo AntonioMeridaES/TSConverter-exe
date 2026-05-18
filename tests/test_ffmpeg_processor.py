@@ -97,3 +97,42 @@ def test_get_carousel_command(mocker):
     assert "-map" in cmd and "1:a:0" in cmd
     assert "-f" in cmd and "mpegts" in cmd
     assert "out.ts" in cmd
+
+def test_get_convert_command_with_silent_audio(mocker):
+    mocker.patch('sys.frozen', False, create=True)
+    mocker.patch('imageio_ffmpeg.get_ffmpeg_exe', return_value="ffmpeg_mock")
+    mocker.patch('core.ffmpeg_processor.MediaProcessor.validate_file', return_value="fake_video.mp4")
+
+    cmd = MediaProcessor.get_convert_command_with_silent_audio("fake_video.mp4", "out.ts")
+    
+    assert cmd[0] == "ffmpeg_mock"
+    assert "fake_video.mp4" in cmd
+    # Check for silent audio injection parameters
+    assert "-f" in cmd and "lavfi" in cmd
+    assert "anullsrc=r=48000:cl=stereo" in cmd
+    assert "-map" in cmd and "0:v:0" in cmd
+    assert "-map" in cmd and "1:a:0" in cmd
+    assert "-shortest" in cmd
+
+def test_prepare_images_for_carousel(qapp, tmp_path):
+    from PyQt5.QtGui import QImage, QColor
+    
+    # Create a dummy image of 800x600 (not 1920x1080)
+    dummy_img_path = tmp_path / "dummy.jpg"
+    img = QImage(800, 600, QImage.Format_RGB32)
+    img.fill(QColor(255, 0, 0)) # Red
+    img.save(str(dummy_img_path), "JPEG")
+    
+    temp_dir = tmp_path / "out_dir"
+    temp_dir.mkdir()
+    
+    # Process the image
+    result = MediaProcessor.prepare_images_for_carousel([str(dummy_img_path)], str(temp_dir))
+    
+    assert len(result) == 1
+    assert os.path.exists(result[0])
+    
+    # Check if the output is 1920x1080
+    out_img = QImage(result[0])
+    assert out_img.width() == 1920
+    assert out_img.height() == 1080
