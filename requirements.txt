@@ -2,3 +2,4 @@ PyQt5>=5.15.0
 imageio-ffmpeg
 pytest
 pytest-mock
+pytest-qt
