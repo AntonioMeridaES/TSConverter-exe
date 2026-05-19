@@ -111,5 +111,77 @@ El software ha sido evaluado bajo los estándares del **Common Vulnerability Sco
      - Se emplean políticas de borrado recursivo estricto al finalizar o abortar el proceso.
 
 ---
+
+## 🧠 Principios IPO (Interacción Persona-Ordenador)
+
+La interfaz de EKConverter ha sido diseñada siguiendo los principios clásicos de la disciplina **IPO (Interacción Persona-Ordenador / Human-Computer Interaction)** para garantizar una experiencia de uso profesional, intuitiva y accesible:
+
+### 1. 🎯 Visibilidad del Estado del Sistema
+> *El usuario debe estar siempre informado de lo que ocurre en el sistema.*
+
+- **Barra de progreso animada** (`ProgressRing`) visible durante toda la conversión.
+- **Consola de registro en tiempo real** que emite eventos de cada paso del proceso (estandarización, concatenación, conversión, etc.).
+- **Duración de medios visible** en la lista de archivos y en el input de audio, mostrando directamente cuánto dura cada elemento cargado.
+- **Mensajes de éxito/error diferenciados** en negrita, color verde o rojo y 14px al finalizar el proceso.
+
+### 2. 🔗 Correspondencia Sistema-Mundo Real
+> *El lenguaje y los iconos deben corresponderse con el mundo del usuario.*
+
+- Terminología familiar: "Convertir", "Reproducir", "Abrir Ruta del Archivo", "Carrusel", etc. en lugar de tecnicismos internos.
+- Iconos emoji intuitivos: `🎬` para vídeo, `🖼️` para imágenes, `🎵` para audio, `📁` para abrir carpeta, `▶️` para reproducir.
+- Confirmación de sobrescritura con la ventana nativa de Windows, igual que hacen el Explorador de Archivos y otras herramientas del SO.
+
+### 3. 🛡️ Control y Libertad del Usuario
+> *El usuario debe poder salir o deshacer acciones en cualquier momento.*
+
+- **Botón "✖ Cancelar"** disponible durante toda la conversión para abortar el proceso de forma limpia y segura.
+- **Confirmación de sobrescritura** antes de reemplazar cualquier archivo existente: el usuario decide, no el programa.
+- **Botón "🏠 Inicio"** siempre visible en la barra de navegación para volver al menú principal.
+
+### 4. 📐 Consistencia y Estándares
+> *Los usuarios no deben tener que adivinar si distintas palabras o acciones significan lo mismo.*
+
+- Paleta de colores unificada en toda la app: violeta primario `#463a86`, lilas suaves `#F0EDF5`, alertas en rojo `#c53030` y confirmaciones en verde `#2e7d32`.
+- Botones `+` y `−` circulares con tamaño, estilo y comportamiento idénticos en ambas vistas (Conversión y Carrusel).
+- Botones de acción post-proceso (`📁 Abrir Ruta` y `▶️ Reproducir`) con el mismo color primario en ambas secciones.
+
+### 5. ⚠️ Prevención de Errores
+> *Mejor prevenir que corregir: diseñar para que los errores no ocurran.*
+
+- Campos de ruta en **modo solo lectura** (`setReadOnly(True)`): la ruta solo puede introducirse mediante el diálogo nativo del sistema, evitando rutas incorrectas.
+- **Validación estricta** de tipo y tamaño de archivo antes de iniciar cualquier proceso (extensiones permitidas, tamaños máximos).
+- Lista de archivos con **reordenamiento visual Drag & Drop interno** para que el usuario pueda corregir el orden antes de convertir.
+- Diálogo de advertencia nativo ante sobrescritura de archivos existentes.
+
+### 6. 🧩 Reconocimiento en vez de Recuerdo
+> *El usuario no debe tener que memorizar información entre pantallas.*
+
+- La **duración de cada medio** se muestra directamente junto al nombre del archivo en la lista, sin necesidad de consultar ninguna otra herramienta.
+- El **nombre y la ruta del archivo de salida** se visualizan en un campo siempre visible antes de iniciar la operación.
+- Los botones de resultado (`📁 Abrir Ruta` y `▶️ Reproducir`) aparecen automáticamente al finalizar, sin que el usuario tenga que recordar dónde guardó el archivo.
+
+### 7. 🚀 Flexibilidad y Eficiencia de Uso
+> *Los usuarios expertos deben poder realizar las mismas tareas con mayor rapidez.*
+
+- **Drag & Drop** para añadir múltiples archivos de golpe desde el explorador de Windows, sin necesidad de abrir diálogos.
+- **Reordenamiento por arrastre** directamente en la lista de vídeos.
+- El proceso se lanza con un único clic tras cargar los archivos.
+
+### 8. 🎨 Estética y Diseño Minimalista
+> *No saturar la interfaz: mostrar solo la información relevante en cada momento.*
+
+- Los botones de resultado (`📁 Abrir Ruta` y `▶️ Reproducir`) están **ocultos** hasta que la conversión finaliza con éxito. Solo aparecen cuando son relevantes.
+- El botón de cancelar se deshabilita cuando no hay ningún proceso activo.
+- La barra de progreso se oculta cuando el proceso no está en marcha.
+
+### 9. 🛠️ Ayuda al Usuario para Reconocer, Diagnosticar y Corregir Errores
+> *Los mensajes de error deben expresar claramente el problema y sugerir una solución.*
+
+- Mensajes de error concretos en la consola: *"Error: Faltan archivos por seleccionar o ruta de salida."*, *"Conversión cancelada: el archivo de salida ya existe y se decidió no sobrescribir."*.
+- **Código de colores** en la consola: rojo para errores, ámbar para avisos, verde para confirmaciones.
+- Los errores de FFmpeg se transmiten en tiempo real al log para que el usuario pueda identificar el archivo problemático.
+
+---
+
 © 2026 EKConverter - Uso Profesional / Empresa
 
