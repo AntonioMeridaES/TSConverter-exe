@@ -2,7 +2,7 @@ name: Build macOS Executable
 
 on:
   push:
-    branches: [ main, version2.0.1 ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
