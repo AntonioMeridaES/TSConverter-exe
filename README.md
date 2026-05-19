@@ -69,8 +69,32 @@ El proyecto está configurado para compilarse usando PyInstaller a través de su
 Para verificar el correcto funcionamiento del sistema y la suite de tests:
 
 ```powershell
-python -m pytest
+python -m pytest tests/ -v
 ```
+
+## 🛡️ Análisis de Seguridad y Vulnerabilidades (CVSS v3.1)
+
+El software ha sido evaluado bajo los estándares del **Common Vulnerability Scoring System (CVSS v3.1)** para mitigar riesgos en la ejecución de procesamiento multimedia y comandos del sistema:
+
+1. **Inyección de Comandos (CWE-78)**:
+   - **Score: 0.0 (None)**.
+   - **Análisis**: El motor de conversión utiliza `subprocess.Popen` pasando los argumentos de FFmpeg en formato de lista (`list`) y **sin** habilitar `shell=True`. Esto previene de forma absoluta que caracteres especiales o rutas maliciosas puedan inyectar comandos del sistema.
+   
+2. **Denegación de Servicio Local (CWE-400 / CWE-770)**:
+   - **Vector**: `CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:L`
+   - **Score: 3.3 (Low)**.
+   - **Análisis**: Un usuario malintencionado podría engañar a un operador para que cargue archivos multimedia extremadamente grandes o corruptos (como imágenes con resoluciones gigantescas o vídeos mal formados). Esto podría provocar un consumo excesivo de memoria RAM o almacenamiento temporal en el equipo local durante el procesado de FFmpeg.
+   - **Mitigación**: Los procesos pesados de codificación se delegan a hilos de ejecución separados (`QThread`) para evitar el bloqueo del hilo principal de la interfaz de usuario, manteniendo la capacidad de cancelación (`stop()`).
+
+3. **Salto de Directorio / Lectura Arbitraria (CWE-22)**:
+   - **Score: 0.0 (None)**.
+   - **Análisis**: Todas las entradas son sanitizadas y validadas mediante `MediaProcessor.validate_file()`, forzando rutas absolutas con `os.path.abspath()` y verificando su existencia y extensión permitida. Las cajas de texto de ruta en la interfaz están configuradas como solo lectura (`setReadOnly(True)`), obligando al uso del diálogo nativo del sistema `QFileDialog` para evitar entradas manuales maliciosas.
+
+4. **Archivos Temporales Inseguros (CWE-377 / CWE-379)**:
+   - **Vector**: `CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:N/I:N/A:L`
+   - **Score: 2.0 (Low)**.
+   - **Análisis**: Las secuencias mixtas generan segmentos temporales en el directorio de temporales del sistema (`tempfile.mkdtemp()`). En sistemas multiusuario desprotegidos, archivos mal gestionados podrían ser manipulados.
+   - **Mitigación**: Se emplean nombres únicos generados aleatoriamente y permisos por defecto del propietario del proceso. Además, se asegura la limpieza de los recursos en bloques `finally` e interfaces de cierre.
 
 ---
 © 2026 EKConverter - Uso Profesional / Empresa
