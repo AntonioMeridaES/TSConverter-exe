@@ -90,6 +90,7 @@ El software ha sido evaluado bajo los estándares del **Common Vulnerability Sco
    - **Mitigación**:
      - En `validate_file()` se limitan estrictamente los tamaños de archivo permitidos (máx. 100 MB para imágenes y máx. 30 GB para vídeos).
      - Se utiliza `QImageReader` para leer las dimensiones de las imágenes antes de alojar los píxeles en memoria, descartando preventivamente imágenes de más de 16384x16384 píxeles (mitigando bombas de descompresión).
+     - Se reduce la prioridad del hilo de CPU de los subprocesos de FFmpeg a `BELOW_NORMAL_PRIORITY_CLASS` en Windows. Esto garantiza que el sistema operativo priorice la GUI y otros programas en uso, evitando bloqueos y congelamientos del sistema operativo incluso con un consumo del 100% de CPU por parte de la conversión.
      - El procesamiento pesado se realiza en un hilo de fondo (`QThread`) con control de detención (`stop()`).
 
 3. **Salto de Directorio / Lectura Arbitraria (CWE-22)**:

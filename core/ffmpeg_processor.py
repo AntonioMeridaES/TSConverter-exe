@@ -36,7 +36,7 @@ class FFmpegWorker(QThread):
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 universal_newlines=True,
-                creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
+                creationflags=(subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS) if os.name == 'nt' else 0
             )
 
             duration_regex = re.compile(r"Duration: (\d{2}:\d{2}:\d{2}\.\d+)")
@@ -152,7 +152,7 @@ class SequenceWorker(QThread):
                             ffmpeg_exe_probe = imageio_ffmpeg.get_ffmpeg_exe()
                             
                         probe_cmd = [ffmpeg_exe_probe, "-hide_banner", "-i", item]
-                        probe = subprocess.run(probe_cmd, stderr=subprocess.PIPE, universal_newlines=True, creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
+                        probe = subprocess.run(probe_cmd, stderr=subprocess.PIPE, universal_newlines=True, creationflags=(subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS) if os.name == 'nt' else 0)
                         if "Audio:" in probe.stderr:
                             has_audio = True
                     except:
@@ -168,7 +168,7 @@ class SequenceWorker(QThread):
                 self.process = subprocess.Popen(
                     command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                     universal_newlines=True,
-                    creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
+                    creationflags=(subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS) if os.name == 'nt' else 0
                 )
                 
                 def parse_time(time_str):
@@ -235,7 +235,7 @@ class SequenceWorker(QThread):
             self.process = subprocess.Popen(
                 concat_cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                 universal_newlines=True,
-                creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
+                creationflags=(subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS) if os.name == 'nt' else 0
             )
             for line in self.process.stdout:
                 pass
