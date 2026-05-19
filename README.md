@@ -45,13 +45,33 @@ python main.py
 
 ## 📦 Compilación de Ejecutables
 
-El proyecto incluye scripts y configuraciones para generar ejecutables independientes:
+El proyecto está configurado para compilarse usando PyInstaller a través de su archivo de especificación (`EKConverter.spec`), el cual gestiona automáticamente las dependencias (como FFmpeg), los iconos y la configuración de ventana sin consola:
 
-*   **Windows**: 
+*   **Windows**:
     ```powershell
-    python -m PyInstaller --onefile --windowed --name "EKConverter" --icon="icon.ico" --add-data "icon.png;." --clean main.py
+    # Compilar con el nombre por defecto (EKConverter_v2.0.1)
+    python -m PyInstaller --clean EKConverter.spec
+    
+    # O especificando un nombre personalizado si se desea
+    $env:EXE_NAME="EKConverter_v2.0.1"; python -m PyInstaller --clean EKConverter.spec
     ```
-*   **Linux/macOS**: Se incluyen scripts `.sh` para compilación nativa mediante PyInstaller.
+*   **macOS / Linux**:
+    ```bash
+    # Compilar usando el script nativo
+    ./build_macos.sh
+    
+    # O directamente con PyInstaller
+    python3 -m PyInstaller --clean EKConverter.spec
+    ```
+
+## 🧪 Pruebas Unitarias
+
+Para verificar el correcto funcionamiento del sistema y la suite de tests:
+
+```powershell
+python -m pytest
+```
 
 ---
 © 2026 EKConverter - Uso Profesional / Empresa
+
