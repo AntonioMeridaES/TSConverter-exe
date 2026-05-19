@@ -185,7 +185,7 @@ class CarouselView(QWidget):
             if not standardized_images:
                 raise ValueError("No se pudo procesar ninguna imagen.")
                 
-            self.concat_file = MediaProcessor.generate_carousel_concat_file(standardized_images, duration)
+            self.concat_file = MediaProcessor.generate_carousel_concat_file(standardized_images, duration, self.temp_dir)
         except Exception as e:
             self.log_text.append(f"Error creando lista de imágenes: {e}")
             self.btn_create.setEnabled(True)

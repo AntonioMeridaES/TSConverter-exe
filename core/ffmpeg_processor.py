@@ -272,10 +272,19 @@ class MediaProcessor:
         if not os.path.exists(abs_path) or not os.path.isfile(abs_path):
             raise ValueError(f"Archivo inválido o inexistente: {filepath}")
         
+        ext = os.path.splitext(abs_path)[1].lower()
         if allowed_exts:
-            ext = os.path.splitext(abs_path)[1].lower()
             if ext not in allowed_exts:
                 raise ValueError(f"Extensión no permitida: {ext}. Permitidas: {allowed_exts}")
+                
+        # Mitigación DoS/Recursos: Límites de tamaño razonables (100MB imágenes, 5GB vídeo/audio)
+        file_size = os.path.getsize(abs_path)
+        is_image = ext in ['.png', '.jpg', '.jpeg', '.bmp']
+        if is_image and file_size > 100 * 1024 * 1024:
+            raise ValueError(f"Archivo de imagen excede el límite de seguridad (100MB): {file_size / (1024*1024):.1f}MB")
+        elif not is_image and file_size > 5 * 1024 * 1024 * 1024:
+            raise ValueError(f"Archivo de video/audio excede el límite de seguridad (5GB): {file_size / (1024*1024*1024):.1f}GB")
+            
         return abs_path
 
     @staticmethod
@@ -342,7 +351,7 @@ class MediaProcessor:
     @staticmethod
     def prepare_images_for_carousel(image_files, temp_dir):
         """Standardizes all images to 1920x1080 to prevent FFmpeg concat demuxer errors"""
-        from PyQt5.QtGui import QImage, QPainter, QColor
+        from PyQt5.QtGui import QImage, QPainter, QColor, QImageReader
         from PyQt5.QtCore import Qt
         import os
         
@@ -352,7 +361,13 @@ class MediaProcessor:
             if not valid_img:
                 continue
                 
-            img = QImage(valid_img)
+            # Evitar bombas de descompresión leyendo solo el tamaño antes de cargar la imagen entera en RAM
+            reader = QImageReader(valid_img)
+            size = reader.size()
+            if size.width() > 16384 or size.height() > 16384:
+                raise ValueError(f"Dimensiones de imagen demasiado grandes para procesar: {size.width()}x{size.height()}")
+                
+            img = reader.read()
             if img.isNull():
                 continue
                 
@@ -377,20 +392,32 @@ class MediaProcessor:
         return standardized_files
 
     @staticmethod
-    def generate_carousel_concat_file(image_files, duration_per_image=5):
+    def generate_carousel_concat_file(image_files, duration_per_image=5, temp_dir=None):
         """Generates a text file for FFmpeg concat demuxer"""
-        fd, path = tempfile.mkstemp(suffix=".txt", text=True)
-        with os.fdopen(fd, 'w', encoding='utf-8') as f:
-            for img in image_files:
-                # FFmpeg requires forward slashes or escaped backslashes in the concat file
-                safe_path = img.replace('\\', '/')
-                f.write(f"file '{safe_path}'\n")
-                f.write(f"duration {duration_per_image}\n")
-            # The last image needs to be repeated in the file without a duration to ensure it displays correctly at the end
-            if image_files:
-                safe_path = image_files[-1].replace('\\', '/')
-                f.write(f"file '{safe_path}'\n")
-        return path
+        if temp_dir:
+            path = os.path.join(temp_dir, "concat_carousel.txt")
+            with open(path, 'w', encoding='utf-8') as f:
+                for img in image_files:
+                    safe_path = img.replace('\\', '/')
+                    f.write(f"file '{safe_path}'\n")
+                    f.write(f"duration {duration_per_image}\n")
+                if image_files:
+                    safe_path = image_files[-1].replace('\\', '/')
+                    f.write(f"file '{safe_path}'\n")
+            return path
+        else:
+            fd, path = tempfile.mkstemp(suffix=".txt", text=True)
+            with os.fdopen(fd, 'w', encoding='utf-8') as f:
+                for img in image_files:
+                    # FFmpeg requires forward slashes or escaped backslashes in the concat file
+                    safe_path = img.replace('\\', '/')
+                    f.write(f"file '{safe_path}'\n")
+                    f.write(f"duration {duration_per_image}\n")
+                # The last image needs to be repeated in the file without a duration to ensure it displays correctly at the end
+                if image_files:
+                    safe_path = image_files[-1].replace('\\', '/')
+                    f.write(f"file '{safe_path}'\n")
+            return path
 
     @staticmethod
     def get_carousel_command(concat_file, audio_file, output_file):
