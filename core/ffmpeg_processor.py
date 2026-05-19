@@ -284,6 +284,39 @@ class SequenceWorker(QThread):
 
 class MediaProcessor:
     @staticmethod
+    def get_media_duration(filepath):
+        """Returns duration in seconds for video/audio, or None for images/errors"""
+        ext = os.path.splitext(filepath)[1].lower()
+        if ext in ['.png', '.jpg', '.jpeg', '.bmp']:
+            return None
+        try:
+            if getattr(sys, 'frozen', False):
+                ext_exe = ".exe" if os.name == 'nt' else ""
+                ffmpeg_exe = os.path.join(sys._MEIPASS, f"ffmpeg{ext_exe}")
+            else:
+                ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+            
+            cmd = [ffmpeg_exe, "-i", filepath]
+            process = subprocess.Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                universal_newlines=True,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
+            )
+            _, stderr = process.communicate(timeout=5)
+            
+            import re
+            duration_regex = re.compile(r"Duration: (\d{2}):(\d{2}):(\d{2})\.(\d+)")
+            match = duration_regex.search(stderr)
+            if match:
+                h, m, s, _ = match.groups()
+                return int(h) * 3600 + int(m) * 60 + float(s)
+        except Exception:
+            pass
+        return None
+
+    @staticmethod
     def validate_file(filepath, allowed_exts=None):
         if not filepath:
             return False

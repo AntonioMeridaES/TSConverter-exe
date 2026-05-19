@@ -28,8 +28,23 @@ class MainWindow(QMainWindow):
         
         # Header/Navigation
         nav_layout = QHBoxLayout()
-        self.btn_home = QPushButton("Inicio")
+        nav_layout.setContentsMargins(20, 10, 20, 0)
+        self.btn_home = QPushButton("🏠 Inicio")
         self.btn_home.clicked.connect(lambda: self.stack.setCurrentIndex(0))
+        self.btn_home.setStyleSheet("""
+            QPushButton {
+                background-color: transparent;
+                color: #463a86;
+                border: 2px solid #c4bed8;
+                padding: 8px 16px;
+                border-radius: 8px;
+                font-weight: bold;
+            }
+            QPushButton:hover {
+                background-color: #F8F6FA;
+                border: 2px solid #9e93c1;
+            }
+        """)
         nav_layout.addWidget(self.btn_home)
         nav_layout.addStretch()
         
@@ -40,30 +55,50 @@ class MainWindow(QMainWindow):
         home_widget = QWidget()
         home_layout = QVBoxLayout(home_widget)
         home_layout.setAlignment(Qt.AlignCenter)
+        home_layout.setSpacing(15)
         
-        title = QLabel("Bienvenido a EKConverter v2.0.1")
-        title.setStyleSheet("font-size: 32px; font-weight: bold; color: #463a86; margin-bottom: 20px;")
+        title = QLabel("EKConverter_v2.0.1")
+        title.setStyleSheet("font-size: 38px; font-weight: bold; color: #463a86; margin-bottom: 5px;")
         title.setAlignment(Qt.AlignCenter)
+        
+        subtitle = QLabel("Conversión multimedia profesional a Transport Stream (.TS)")
+        subtitle.setStyleSheet("font-size: 16px; font-weight: normal; color: #8c82b5; margin-bottom: 30px;")
+        subtitle.setAlignment(Qt.AlignCenter)
         
         def go_to_convert():
             self.converter_view.reset_ui()
             self.stack.setCurrentIndex(1)
             
-        btn_goto_convert = QPushButton("Transformar Video a .TS")
-        btn_goto_convert.setMinimumSize(250, 50)
+        btn_goto_convert = QPushButton("🎬 Transformar Video a .TS")
+        btn_goto_convert.setMinimumSize(320, 60)
+        btn_goto_convert.setStyleSheet("""
+            QPushButton {
+                font-size: 16px;
+                padding: 15px;
+            }
+        """)
         btn_goto_convert.clicked.connect(go_to_convert)
         
         def go_to_carousel():
             self.carousel_view.reset_ui()
             self.stack.setCurrentIndex(2)
             
-        btn_goto_carousel = QPushButton("Crear Carrusel .TS")
-        btn_goto_carousel.setMinimumSize(250, 50)
+        btn_goto_carousel = QPushButton("🖼️ Crear Carrusel .TS")
+        btn_goto_carousel.setMinimumSize(320, 60)
+        btn_goto_carousel.setStyleSheet("""
+            QPushButton {
+                font-size: 16px;
+                padding: 15px;
+            }
+        """)
         btn_goto_carousel.clicked.connect(go_to_carousel)
         
+        home_layout.addStretch()
         home_layout.addWidget(title)
+        home_layout.addWidget(subtitle)
         home_layout.addWidget(btn_goto_convert)
         home_layout.addWidget(btn_goto_carousel)
+        home_layout.addStretch()
         
         # Page 1: Converter
         self.converter_view = ConverterView()
@@ -131,10 +166,19 @@ class MainWindow(QMainWindow):
                 background-color: #9e93c1;
                 border-radius: 6px;
             }
+            QListWidget::item {
+                padding: 8px;
+                border-radius: 6px;
+                margin-bottom: 2px;
+                background-color: transparent;
+            }
+            QListWidget::item:hover {
+                background-color: #F0EDF5;
+                color: #463a86;
+            }
             QListWidget::item:selected {
-                background-color: #9e93c1; /* Lila clarito */
+                background-color: #9e93c1;
                 color: #FFFFFF;
-                border-radius: 4px;
             }
             QScrollBar:vertical {
                 border: none;

@@ -4,10 +4,15 @@
 
 ## ✨ Características Principales
 
+*   **Soporte Drag & Drop Inteligente**: Permite arrastrar y soltar múltiples vídeos o imágenes directamente a la parrilla de conversión, así como archivos de audio en la sección de carruseles.
+*   **Cálculo y Visualización de la Duración de Medios**: Extrae automáticamente la duración real de archivos de audio y vídeo mediante FFmpeg y la muestra directamente en pantalla (ej. `video.mp4 (02:15)`) para un control preciso de la línea de tiempo.
 *   **Conversión Mixta a .TS**: Transforma múltiples archivos de vídeo y secuencias de imágenes en un único flujo de transporte (.ts).
 *   **Generador de Carruseles**: Crea carruseles de imágenes con audio de fondo integrados en un archivo .ts.
 *   **Estándar DVB-T Estricto**: Salida garantizada a 1080p, H.264 (AVC), 30fps y CBR (Constant Bitrate) para máxima compatibilidad con hardware de modulación.
-*   **Interfaz Moderna**: UI intuitiva desarrollada en PyQt5 con soporte nativo para pantallas de alta resolución (HiDPI/4K).
+*   **Consola de Registro Pulida**: Con un fondo claro violeta suave integrado, destaca con **color, negrita y fuente de 14px** las confirmaciones finales de `ÉXITO` y de `ERROR`.
+*   **Advertencia de Sobrescritura Nativa de Windows**: Al presionar el botón de generación, si el archivo de salida ya existe físicamente en el disco, se lanzará una ventana clásica y nativa de alerta del sistema de Windows (`MessageBoxW`) preguntando si se desea reemplazar.
+*   **Acceso Directo Post-Procesamiento**: Al finalizar con éxito, se activan y muestran los botones de `📁 Abrir Ruta del Archivo` y `▶️ Reproducir` unificados con los colores primarios del tema.
+*   **Interfaz Moderna**: UI intuitiva desarrollada en PyQt5 con soporte nativo para pantallas de alta resolución (HiDPI/4K), botones circulares (`+` y `−`) perfectamente centrados mediante alineación por layouts.
 *   **Procesamiento Robusto**: Motor basado en FFmpeg para una conversión rápida y fiable.
 
 ## 🛠️ Especificaciones Técnicas de Salida
