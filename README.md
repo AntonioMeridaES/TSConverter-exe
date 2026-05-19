@@ -83,8 +83,11 @@ El software ha sido evaluado bajo los estándares del **Common Vulnerability Sco
 2. **Denegación de Servicio Local (CWE-400 / CWE-770)**:
    - **Vector**: `CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:L`
    - **Score: 3.3 (Low)**.
-   - **Análisis**: Un usuario malintencionado podría engañar a un operador para que cargue archivos multimedia extremadamente grandes o corruptos (como imágenes con resoluciones gigantescas o vídeos mal formados). Esto podría provocar un consumo excesivo de memoria RAM o almacenamiento temporal en el equipo local durante el procesado de FFmpeg.
-   - **Mitigación**: Los procesos pesados de codificación se delegan a hilos de ejecución separados (`QThread`) para evitar el bloqueo del hilo principal de la interfaz de usuario, manteniendo la capacidad de cancelación (`stop()`).
+   - **Análisis**: Carga de archivos extremadamente pesados o corruptos (como imágenes con resoluciones gigantescas o vídeos mal formados) que puedan consumir excesiva memoria RAM o espacio en disco.
+   - **Mitigación**:
+     - En `validate_file()` se limitan estrictamente los tamaños de archivo permitidos (máx. 100 MB para imágenes y máx. 5 GB para vídeos).
+     - Se utiliza `QImageReader` para leer las dimensiones de las imágenes antes de alojar los píxeles en memoria, descartando preventivamente imágenes de más de 16384x16384 píxeles (mitigando bombas de descompresión).
+     - El procesamiento pesado se realiza en un hilo de fondo (`QThread`) con control de detención (`stop()`).
 
 3. **Salto de Directorio / Lectura Arbitraria (CWE-22)**:
    - **Score: 0.0 (None)**.
@@ -93,8 +96,10 @@ El software ha sido evaluado bajo los estándares del **Common Vulnerability Sco
 4. **Archivos Temporales Inseguros (CWE-377 / CWE-379)**:
    - **Vector**: `CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:N/I:N/A:L`
    - **Score: 2.0 (Low)**.
-   - **Análisis**: Las secuencias mixtas generan segmentos temporales en el directorio de temporales del sistema (`tempfile.mkdtemp()`). En sistemas multiusuario desprotegidos, archivos mal gestionados podrían ser manipulados.
-   - **Mitigación**: Se emplean nombres únicos generados aleatoriamente y permisos por defecto del propietario del proceso. Además, se asegura la limpieza de los recursos en bloques `finally` e interfaces de cierre.
+   - **Análisis**: Fuga o manipulación de datos en directorios temporales globales en sistemas multiusuario sin control de privilegios.
+   - **Mitigación**:
+     - Las rutas de ficheros de configuración concat ya no se crean en el directorio temporal global, sino de manera confinada dentro de carpetas de sesión con nombres únicos generados por `tempfile.mkdtemp()`.
+     - Se emplean políticas de borrado recursivo estricto al finalizar o abortar el proceso.
 
 ---
 © 2026 EKConverter - Uso Profesional / Empresa
