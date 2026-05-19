@@ -158,7 +158,7 @@ class SequenceWorker(QThread):
                     except:
                         pass # En caso de fallo asumimos sin audio para inyectar silencio por seguridad
                         
-                    self.log.emit(f"-> Transcodificando vídeo {'(con audio)' if has_audio else '(inyectando silencio)'}...")
+                    self.log.emit("-> Transcodificando vídeo...")
                     
                     if has_audio:
                         command = MediaProcessor.get_convert_command(item, temp_ts_path)
