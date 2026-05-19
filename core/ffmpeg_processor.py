@@ -108,7 +108,7 @@ class SequenceWorker(QThread):
                 ext = os.path.splitext(item)[1].lower()
                 is_image = ext in ['.png', '.jpg', '.jpeg', '.bmp']
                 
-                temp_ts_path = os.path.join(temp_dir, f"segment_{i:04d}.ts")
+                temp_ts_path = self.output_file if total_items == 1 else os.path.join(temp_dir, f"segment_{i:04d}.ts")
                 
                 # Resolución de FFmpeg robusta para PyInstaller (Multiplataforma)
                 if getattr(sys, 'frozen', False):
@@ -199,9 +199,12 @@ class SequenceWorker(QThread):
                             item_percent = current_time / item_duration
                             item_percent = min(max(item_percent, 0.0), 1.0)
                             
-                            base_progress = (i / (total_items + 1)) * 100
-                            added_progress = (item_percent * 100) / (total_items + 1)
-                            self.progress.emit(int(base_progress + added_progress))
+                            if total_items == 1:
+                                self.progress.emit(int(item_percent * 100))
+                            else:
+                                base_progress = (i / (total_items + 1)) * 100
+                                added_progress = (item_percent * 100) / (total_items + 1)
+                                self.progress.emit(int(base_progress + added_progress))
 
                 self.process.wait()
                 
@@ -211,40 +214,45 @@ class SequenceWorker(QThread):
                 temp_ts_files.append(temp_ts_path)
                 
                 # Update progress at end of item
-                base_progress = int(((i + 1) / (total_items + 1)) * 100)
-                self.progress.emit(base_progress)
+                if total_items == 1:
+                    self.progress.emit(100)
+                else:
+                    base_progress = int(((i + 1) / (total_items + 1)) * 100)
+                    self.progress.emit(base_progress)
 
             if not self._is_running:
                 return
 
-            self.log.emit("\nUniendo todos los segmentos en el archivo final...")
-            concat_txt_path = os.path.join(temp_dir, "concat.txt")
-            with open(concat_txt_path, 'w', encoding='utf-8') as f:
-                for ts_file in temp_ts_files:
-                    safe_path = ts_file.replace('\\', '/')
-                    f.write(f"file '{safe_path}'\n")
-            
-            concat_cmd = [
-                ffmpeg_exe, "-y",
-                "-f", "concat", "-safe", "0", "-i", concat_txt_path,
-                "-c", "copy",
-                "-f", "mpegts", "-muxrate", "10M", "-mpegts_flags", "resend_headers",
-                self.output_file
-            ]
-            
-            self.process = subprocess.Popen(
-                concat_cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                universal_newlines=True,
-                creationflags=(subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS) if os.name == 'nt' else 0
-            )
-            for line in self.process.stdout:
-                pass
-            self.process.wait()
-            
-            if self.process.returncode != 0:
-                raise RuntimeError("FFmpeg falló al unir los segmentos.")
+            if total_items > 1:
+                self.log.emit("\nUniendo todos los segmentos en el archivo final...")
+                concat_txt_path = os.path.join(temp_dir, "concat.txt")
+                with open(concat_txt_path, 'w', encoding='utf-8') as f:
+                    for ts_file in temp_ts_files:
+                        safe_path = ts_file.replace('\\', '/')
+                        f.write(f"file '{safe_path}'\n")
                 
-            self.progress.emit(100)
+                concat_cmd = [
+                    ffmpeg_exe, "-y",
+                    "-f", "concat", "-safe", "0", "-i", concat_txt_path,
+                    "-c", "copy",
+                    "-f", "mpegts", "-muxrate", "10M", "-mpegts_flags", "resend_headers",
+                    self.output_file
+                ]
+                
+                self.process = subprocess.Popen(
+                    concat_cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                    universal_newlines=True,
+                    creationflags=(subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS) if os.name == 'nt' else 0
+                )
+                for line in self.process.stdout:
+                    pass
+                self.process.wait()
+                
+                if self.process.returncode != 0:
+                    raise RuntimeError("FFmpeg falló al unir los segmentos.")
+                    
+                self.progress.emit(100)
+                
             self.finished.emit(True, "Secuencia completada con éxito.")
 
         except Exception as e:
