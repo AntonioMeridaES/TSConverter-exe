@@ -16,6 +16,7 @@ class FFmpegWorker(QThread):
         self.command = command
         self.process = None
         self.total_duration = total_duration
+        self._is_running = True
 
     def _parse_time_to_secs(self, time_str):
         import re
@@ -69,13 +70,20 @@ class FFmpegWorker(QThread):
                 self.percentage.emit(100)
                 self.finished.emit(True, "Proceso completado exitosamente.")
             else:
-                error_context = "\n".join(error_log[-8:])
-                self.finished.emit(False, f"Error en procesamiento (Código: {self.process.returncode}).\nDetalle de FFmpeg:\n{error_context}")
+                if not self._is_running:
+                    self.finished.emit(False, "Proceso cancelado por el usuario.")
+                else:
+                    error_context = "\n".join(error_log[-8:])
+                    self.finished.emit(False, f"Error en procesamiento (Código: {self.process.returncode}).\nDetalle de FFmpeg:\n{error_context}")
                 
         except Exception as e:
-            self.finished.emit(False, f"Error inesperado: {str(e)}")
+            if not self._is_running:
+                self.finished.emit(False, "Proceso cancelado por el usuario.")
+            else:
+                self.finished.emit(False, f"Error inesperado: {str(e)}")
 
     def stop(self):
+        self._is_running = False
         if self.process:
             self.process.terminate()
 
@@ -221,6 +229,7 @@ class SequenceWorker(QThread):
                     self.progress.emit(base_progress)
 
             if not self._is_running:
+                self.finished.emit(False, "Proceso cancelado por el usuario.")
                 return
 
             if total_items > 1:
@@ -256,7 +265,10 @@ class SequenceWorker(QThread):
             self.finished.emit(True, "Secuencia completada con éxito.")
 
         except Exception as e:
-            self.finished.emit(False, str(e))
+            if not self._is_running:
+                self.finished.emit(False, "Proceso cancelado por el usuario.")
+            else:
+                self.finished.emit(False, str(e))
         finally:
             import shutil
             try:

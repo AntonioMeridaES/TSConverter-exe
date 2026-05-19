@@ -21,3 +21,32 @@ def test_mainwindow_instantiation(qtbot, mocker):
         assert window.windowTitle() != ""
     except Exception as e:
         pytest.fail(f"La ventana principal falló al instanciarse: {str(e)}")
+
+def test_drag_drop_list_widget(qtbot):
+    from ui.drag_drop_list import DragDropListWidget
+    from PyQt5.QtCore import QMimeData, QUrl
+    from PyQt5.QtGui import QDragEnterEvent, QDropEvent
+    
+    widget = DragDropListWidget(allowed_extensions=['.mp4', '.png'])
+    qtbot.addWidget(widget)
+    
+    assert widget.acceptDrops() is True
+    assert widget.allowed_extensions == ['.mp4', '.png']
+
+def test_carousel_view_audio_drag_drop(qtbot):
+    from ui.carousel_view import CarouselView
+    view = CarouselView()
+    qtbot.addWidget(view)
+    
+    # Simulate dropping files
+    files = ['img1.png', 'song.mp3', 'img2.jpg']
+    view.handle_files_dropped(files)
+    
+    # Check that images were added to the list widget
+    assert view.img_list.count() == 2
+    assert view.img_list.item(0).text() == 'img1.png'
+    assert view.img_list.item(1).text() == 'img2.jpg'
+    
+    # Check that audio file was set in the edit field
+    assert view.audio_edit.text() == 'song.mp3'
+

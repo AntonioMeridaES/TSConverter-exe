@@ -4,6 +4,7 @@ from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
 from PyQt5.QtCore import Qt
 from core.ffmpeg_processor import SequenceWorker, MediaProcessor
 from ui.progress_ring import ProgressRing
+from ui.drag_drop_list import DragDropListWidget
 
 class ConverterView(QWidget):
     def __init__(self, parent=None):
@@ -15,7 +16,8 @@ class ConverterView(QWidget):
         layout = QVBoxLayout()
         
         # Input selection with list
-        self.file_list = QListWidget()
+        self.file_list = DragDropListWidget(allowed_extensions=['.mp4', '.avi', '.mkv', '.mov', '.ts', '.jpg', '.jpeg', '.png', '.bmp'])
+        self.file_list.filesDropped.connect(self.add_files_list)
         btn_add = QPushButton("Añadir")
         btn_add.clicked.connect(self.add_files)
         btn_up = QPushButton("Subir")
@@ -85,6 +87,29 @@ class ConverterView(QWidget):
         self.btn_convert = QPushButton("Convertir a .TS")
         self.btn_convert.clicked.connect(self.start_conversion)
         
+        self.btn_cancel = QPushButton("Cancelar")
+        self.btn_cancel.setEnabled(False)
+        self.btn_cancel.clicked.connect(self.cancel_conversion)
+        self.btn_cancel.setStyleSheet("""
+            QPushButton {
+                background-color: #d9534f;
+            }
+            QPushButton:hover {
+                background-color: #c9302c;
+            }
+            QPushButton:pressed {
+                background-color: #ac2925;
+            }
+            QPushButton:disabled {
+                background-color: #f2dede;
+                color: #b94a48;
+            }
+        """)
+        
+        btn_layout = QHBoxLayout()
+        btn_layout.addWidget(self.btn_convert)
+        btn_layout.addWidget(self.btn_cancel)
+        
         layout.addWidget(QLabel("Archivos:"))
         layout.addWidget(self.file_list)
         layout.addLayout(list_controls)
@@ -93,7 +118,7 @@ class ConverterView(QWidget):
         layout.addWidget(QLabel("Registro:"))
         layout.addWidget(self.log_text)
         layout.addLayout(ring_layout)
-        layout.addWidget(self.btn_convert)
+        layout.addLayout(btn_layout)
         
         self.setLayout(layout)
 
@@ -106,6 +131,8 @@ class ConverterView(QWidget):
         self.output_edit.clear()
         self.dur_value = 5
         self.lbl_dur_value.setText(str(self.dur_value))
+        self.btn_convert.setEnabled(True)
+        self.btn_cancel.setEnabled(False)
 
     def decrease_duration(self):
         if self.dur_value > 1:
@@ -117,8 +144,7 @@ class ConverterView(QWidget):
             self.dur_value += 1
             self.lbl_dur_value.setText(str(self.dur_value))
 
-    def add_files(self):
-        files, _ = QFileDialog.getOpenFileNames(self, "Seleccionar Archivos (Vídeos e Imágenes)", "", "Medios (*.mp4 *.avi *.mkv *.mov *.ts *.jpg *.jpeg *.png *.bmp)")
+    def add_files_list(self, files):
         if files:
             for f in files:
                 self.file_list.addItem(f)
@@ -130,6 +156,11 @@ class ConverterView(QWidget):
                 dir_name = os.path.dirname(first_file)
                 out_file = os.path.join(dir_name, "Video01.ts").replace('\\', '/')
                 self.output_edit.setText(out_file)
+
+    def add_files(self):
+        files, _ = QFileDialog.getOpenFileNames(self, "Seleccionar Archivos (Vídeos e Imágenes)", "", "Medios (*.mp4 *.avi *.mkv *.mov *.ts *.jpg *.jpeg *.png *.bmp)")
+        if files:
+            self.add_files_list(files)
 
     def move_up(self):
         row = self.file_list.currentRow()
@@ -174,6 +205,7 @@ class ConverterView(QWidget):
             self.worker.finished.connect(self.conversion_finished)
             
             self.btn_convert.setEnabled(False)
+            self.btn_cancel.setEnabled(True)
             self.progress_ring.setValue(0)
             self.progress_ring.show()
             self.worker.start()
@@ -181,6 +213,12 @@ class ConverterView(QWidget):
             self.log_text.append(f"Error de validación: {str(ve)}")
         except Exception as e:
             self.log_text.append(f"Error inesperado: {str(e)}")
+
+    def cancel_conversion(self):
+        if self.worker and self.worker.isRunning():
+            self.btn_cancel.setEnabled(False)
+            self.log_text.append("\nAbortando proceso a petición del usuario...")
+            self.worker.stop()
 
     def update_log(self, text):
         self.log_text.append(text)
@@ -191,5 +229,6 @@ class ConverterView(QWidget):
     def conversion_finished(self, success, message):
         self.progress_ring.hide()
         self.btn_convert.setEnabled(True)
+        self.btn_cancel.setEnabled(False)
         self.log_text.append(f"\n--- {'ÉXITO' if success else 'ERROR'} ---")
         self.log_text.append(message)

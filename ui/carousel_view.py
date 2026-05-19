@@ -5,6 +5,7 @@ from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
 from PyQt5.QtCore import Qt
 from core.ffmpeg_processor import FFmpegWorker, MediaProcessor
 from ui.progress_ring import ProgressRing
+from ui.drag_drop_list import DragDropListWidget
 
 class CarouselView(QWidget):
     def __init__(self, parent=None):
@@ -19,8 +20,9 @@ class CarouselView(QWidget):
         
         # Images selection
         img_layout = QHBoxLayout()
-        self.img_list = QListWidget()
+        self.img_list = DragDropListWidget(allowed_extensions=['.png', '.jpg', '.jpeg', '.mp3', '.wav', '.aac', '.ogg'])
         self.img_list.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.img_list.filesDropped.connect(self.handle_files_dropped)
         btn_add_img = QPushButton("Añadir\nImágenes")
         btn_add_img.clicked.connect(self.add_images)
         btn_rm_img = QPushButton("Quitar\nSelección")
@@ -97,6 +99,29 @@ class CarouselView(QWidget):
         self.btn_create = QPushButton("Crear Carrusel .TS")
         self.btn_create.clicked.connect(self.start_creation)
         
+        self.btn_cancel = QPushButton("Cancelar")
+        self.btn_cancel.setEnabled(False)
+        self.btn_cancel.clicked.connect(self.cancel_creation)
+        self.btn_cancel.setStyleSheet("""
+            QPushButton {
+                background-color: #d9534f;
+            }
+            QPushButton:hover {
+                background-color: #c9302c;
+            }
+            QPushButton:pressed {
+                background-color: #ac2925;
+            }
+            QPushButton:disabled {
+                background-color: #f2dede;
+                color: #b94a48;
+            }
+        """)
+        
+        btn_layout = QHBoxLayout()
+        btn_layout.addWidget(self.btn_create)
+        btn_layout.addWidget(self.btn_cancel)
+        
         # Titles and hints
         label_title = QLabel("Imágenes (Orden de aparición):")
         label_hint = QLabel("<i>Formato recomendado: 1920x1080 (16:9) para evitar bordes negros.</i>")
@@ -111,7 +136,7 @@ class CarouselView(QWidget):
         layout.addWidget(QLabel("Registro:"))
         layout.addWidget(self.log_text)
         layout.addLayout(ring_layout)
-        layout.addWidget(self.btn_create)
+        layout.addLayout(btn_layout)
         
         self.setLayout(layout)
 
@@ -125,6 +150,8 @@ class CarouselView(QWidget):
         self.output_edit.clear()
         self.dur_value = 5
         self.lbl_dur_value.setText(str(self.dur_value))
+        self.btn_create.setEnabled(True)
+        self.btn_cancel.setEnabled(False)
 
     def decrease_duration(self):
         if self.dur_value > 1:
@@ -135,6 +162,21 @@ class CarouselView(QWidget):
         if self.dur_value < 3600:
             self.dur_value += 1
             self.lbl_dur_value.setText(str(self.dur_value))
+
+    def handle_files_dropped(self, files):
+        images = []
+        audio_file = None
+        for f in files:
+            ext = os.path.splitext(f)[1].lower()
+            if ext in ['.png', '.jpg', '.jpeg']:
+                images.append(f)
+            elif ext in ['.mp3', '.wav', '.aac', '.ogg']:
+                audio_file = f
+        
+        if images:
+            self.img_list.addItems(images)
+        if audio_file:
+            self.audio_edit.setText(audio_file)
 
     def add_images(self):
         files, _ = QFileDialog.getOpenFileNames(self, "Seleccionar Imágenes", "", "Imágenes (*.png *.jpg *.jpeg)")
@@ -172,6 +214,7 @@ class CarouselView(QWidget):
             self.log_text.append("Aviso: No se seleccionó audio. El carrusel se creará sin sonido.")
 
         self.btn_create.setEnabled(False)
+        self.btn_cancel.setEnabled(True)
         self.progress_ring.setValue(0)
         self.progress_ring.show()
         
@@ -189,6 +232,7 @@ class CarouselView(QWidget):
         except Exception as e:
             self.log_text.append(f"Error creando lista de imágenes: {e}")
             self.btn_create.setEnabled(True)
+            self.btn_cancel.setEnabled(False)
             self.progress_ring.hide()
             return
 
@@ -210,6 +254,12 @@ class CarouselView(QWidget):
             self.log_text.append(f"Error inesperado: {str(e)}")
             self.creation_finished(False, "Error en la creación del comando.")
 
+    def cancel_creation(self):
+        if self.worker and self.worker.isRunning():
+            self.btn_cancel.setEnabled(False)
+            self.log_text.append("\nAbortando proceso a petición del usuario...")
+            self.worker.stop()
+
     def update_log(self, text):
         self.log_text.append(text)
         scrollbar = self.log_text.verticalScrollBar()
@@ -218,6 +268,7 @@ class CarouselView(QWidget):
     def creation_finished(self, success, message):
         self.progress_ring.hide()
         self.btn_create.setEnabled(True)
+        self.btn_cancel.setEnabled(False)
         self.log_text.append(f"\n--- {'ÉXITO' if success else 'ERROR'} ---")
         self.log_text.append(message)
         
