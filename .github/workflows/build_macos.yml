@@ -2,7 +2,7 @@ name: Build macOS Executable
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, version2.0.1 ]
   workflow_dispatch:
 
 jobs:
@@ -32,6 +32,10 @@ jobs:
         cp "$FFMPEG_BIN" ./ffmpeg
         chmod +x ./ffmpeg
         
+    - name: Set App Name
+      run: |
+        echo "EXE_NAME=EKConverter_Mac_v2.0.1" >> $GITHUB_ENV
+
     - name: Build with PyInstaller
       run: |
         python -m PyInstaller --clean EKConverter.spec
@@ -39,7 +43,7 @@ jobs:
     - name: Prepare Artifact
       run: |
         mkdir payload
-        mv dist/EKConverter.app payload/
+        mv dist/${{ env.EXE_NAME }}.app payload/
         
     - name: Upload Artifact
       uses: actions/upload-artifact@v4

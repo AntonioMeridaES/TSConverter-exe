@@ -2,7 +2,7 @@ name: Build Windows Executables
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, version2.0.1 ]
   workflow_dispatch:
 
 jobs:
@@ -37,9 +37,9 @@ jobs:
       shell: pwsh
       run: |
         if ("${{ matrix.python-version }}" -eq "3.8") {
-          echo "EXE_NAME=EKConverter_Legacy_Win7" >> $env:GITHUB_ENV
+          echo "EXE_NAME=EKConverter_Legacy_Win7_v2.0.1" >> $env:GITHUB_ENV
         } else {
-          echo "EXE_NAME=EKConverter" >> $env:GITHUB_ENV
+          echo "EXE_NAME=EKConverter_v2.0.1" >> $env:GITHUB_ENV
         }
 
     - name: Build with PyInstaller
