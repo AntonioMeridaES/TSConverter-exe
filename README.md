@@ -74,6 +74,9 @@ python -m pytest tests/ -v
 
 ## 🛡️ Análisis de Seguridad y Vulnerabilidades (CVSS v3.1)
 
+**Puntuación CVSS v3.1 Global: 3.3 (Bajo / Low)**  
+*(La puntuación global del sistema viene determinada por el escenario de mayor severidad individual, correspondiente a la Denegación de Servicio Local).*
+
 El software ha sido evaluado bajo los estándares del **Common Vulnerability Scoring System (CVSS v3.1)** para mitigar riesgos en la ejecución de procesamiento multimedia y comandos del sistema:
 
 1. **Inyección de Comandos (CWE-78)**:
