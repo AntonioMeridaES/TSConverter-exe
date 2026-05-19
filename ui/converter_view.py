@@ -44,7 +44,7 @@ class ConverterView(QWidget):
         self.lbl_dur_value = QLabel(str(self.dur_value))
         self.lbl_dur_value.setAlignment(Qt.AlignCenter)
         self.lbl_dur_value.setFixedSize(36, 36)
-        self.lbl_dur_value.setStyleSheet("background-color: #F8F6FA; border: 2px solid #E0D4EB; border-radius: 4px; font-weight: bold; font-size: 16px;")
+        self.lbl_dur_value.setStyleSheet("background-color: #F8F6FA; border: 2px solid #c4bed8; border-radius: 4px; font-weight: bold; font-size: 16px;")
         
         self.btn_dur_plus = QPushButton("+")
         self.btn_dur_plus.setFixedSize(36, 36)

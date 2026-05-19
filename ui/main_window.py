@@ -42,7 +42,7 @@ class MainWindow(QMainWindow):
         home_layout.setAlignment(Qt.AlignCenter)
         
         title = QLabel("Bienvenido a EKConverter v2.0.1")
-        title.setStyleSheet("font-size: 32px; font-weight: bold; color: #5C2D91; margin-bottom: 20px;")
+        title.setStyleSheet("font-size: 32px; font-weight: bold; color: #463a86; margin-bottom: 20px;")
         title.setAlignment(Qt.AlignCenter)
         
         def go_to_convert():
@@ -87,7 +87,7 @@ class MainWindow(QMainWindow):
                 font-size: 14px;
             }
             QPushButton {
-                background-color: #5C2D91; /* Morado Oscuro */
+                background-color: #463a86; /* Lila Oscuro */
                 color: #FFFFFF; /* Texto blanco en botones */
                 font-weight: bold;
                 border: none;
@@ -95,44 +95,44 @@ class MainWindow(QMainWindow):
                 border-radius: 12px; /* Contornos muy redondeados */
             }
             QPushButton:hover {
-                background-color: #8C54C5; /* Morado claro al pasar el ratón */
+                background-color: #9e93c1; /* Lila Clarito */
             }
             QPushButton:pressed {
-                background-color: #441D6E; /* Más oscuro al presionar */
+                background-color: #332a63; /* Lila muy oscuro al presionar */
             }
             QPushButton:disabled {
-                background-color: #D1C4E9; /* Morado muy claro apagado */
+                background-color: #d7d3e6; /* Lila apagado */
                 color: #FFFFFF;
             }
             QLineEdit, QTextEdit, QListWidget, QSpinBox {
                 background-color: #F8F6FA; /* Blanco ligeramente morado */
                 color: #333333;
-                border: 2px solid #E0D4EB;
+                border: 2px solid #c4bed8; /* Borde lila suave */
                 border-radius: 8px; /* Contornos redondeados */
                 padding: 8px;
             }
             QLineEdit:focus, QTextEdit:focus, QListWidget:focus, QSpinBox:focus {
-                border: 2px solid #8C54C5; /* Borde morado claro al enfocar */
+                border: 2px solid #9e93c1; /* Borde lila claro al enfocar */
             }
             QLabel {
                 font-weight: bold;
-                color: #5C2D91; /* Títulos en morado oscuro */
+                color: #463a86; /* Títulos en lila oscuro */
                 background: transparent;
             }
             QProgressBar {
-                border: 2px solid #E0D4EB;
+                border: 2px solid #c4bed8;
                 border-radius: 8px;
                 text-align: center;
                 background-color: #F8F6FA;
-                color: #5C2D91;
+                color: #463a86;
                 font-weight: bold;
             }
             QProgressBar::chunk {
-                background-color: #8C54C5;
+                background-color: #9e93c1;
                 border-radius: 6px;
             }
             QListWidget::item:selected {
-                background-color: #8C54C5; /* Morado claro */
+                background-color: #9e93c1; /* Lila clarito */
                 color: #FFFFFF;
                 border-radius: 4px;
             }
