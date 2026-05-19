@@ -85,7 +85,7 @@ El software ha sido evaluado bajo los estándares del **Common Vulnerability Sco
    - **Score: 3.3 (Low)**.
    - **Análisis**: Carga de archivos extremadamente pesados o corruptos (como imágenes con resoluciones gigantescas o vídeos mal formados) que puedan consumir excesiva memoria RAM o espacio en disco.
    - **Mitigación**:
-     - En `validate_file()` se limitan estrictamente los tamaños de archivo permitidos (máx. 100 MB para imágenes y máx. 5 GB para vídeos).
+     - En `validate_file()` se limitan estrictamente los tamaños de archivo permitidos (máx. 100 MB para imágenes y máx. 30 GB para vídeos).
      - Se utiliza `QImageReader` para leer las dimensiones de las imágenes antes de alojar los píxeles en memoria, descartando preventivamente imágenes de más de 16384x16384 píxeles (mitigando bombas de descompresión).
      - El procesamiento pesado se realiza en un hilo de fondo (`QThread`) con control de detención (`stop()`).
 

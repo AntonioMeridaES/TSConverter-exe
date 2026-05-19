@@ -277,13 +277,13 @@ class MediaProcessor:
             if ext not in allowed_exts:
                 raise ValueError(f"Extensión no permitida: {ext}. Permitidas: {allowed_exts}")
                 
-        # Mitigación DoS/Recursos: Límites de tamaño razonables (100MB imágenes, 5GB vídeo/audio)
+        # Mitigación DoS/Recursos: Límites de tamaño razonables (100MB imágenes, 30GB vídeo/audio)
         file_size = os.path.getsize(abs_path)
         is_image = ext in ['.png', '.jpg', '.jpeg', '.bmp']
         if is_image and file_size > 100 * 1024 * 1024:
             raise ValueError(f"Archivo de imagen excede el límite de seguridad (100MB): {file_size / (1024*1024):.1f}MB")
-        elif not is_image and file_size > 5 * 1024 * 1024 * 1024:
-            raise ValueError(f"Archivo de video/audio excede el límite de seguridad (5GB): {file_size / (1024*1024*1024):.1f}GB")
+        elif not is_image and file_size > 30 * 1024 * 1024 * 1024:
+            raise ValueError(f"Archivo de video/audio excede el límite de seguridad (30GB): {file_size / (1024*1024*1024):.1f}GB")
             
         return abs_path
 
