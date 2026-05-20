@@ -19,6 +19,19 @@ class MainWindow(QMainWindow):
             
         self.resize(900, 700)
         self.init_ui()
+        self.check_for_updates()
+
+    def check_for_updates(self):
+        from core.update_checker import UpdateCheckerThread
+        # Usamos la URL proporcionada
+        self.update_checker = UpdateCheckerThread("2.0.1", "https://www.ek.plus/sw/ek-converter/")
+        self.update_checker.update_available.connect(self.show_update_message)
+        self.update_checker.start()
+
+    def show_update_message(self, version, url):
+        msg = f'¡Hay una nueva versión disponible ({version})! <a href="{url}" style="color: #d9534f; text-decoration: underline;">Haz clic aquí para descargarla</a>'
+        self.update_msg_label.setText(msg)
+        self.update_msg_label.show()
 
     def init_ui(self):
         # Main widget
@@ -65,6 +78,12 @@ class MainWindow(QMainWindow):
         subtitle.setStyleSheet("font-size: 16px; font-weight: normal; color: #8c82b5; margin-bottom: 30px;")
         subtitle.setAlignment(Qt.AlignCenter)
         
+        self.update_msg_label = QLabel()
+        self.update_msg_label.setStyleSheet("font-size: 14px; font-weight: bold; color: #d9534f; margin-bottom: 20px; background-color: #fdf2f2; padding: 10px; border-radius: 8px; border: 1px solid #d9534f;")
+        self.update_msg_label.setAlignment(Qt.AlignCenter)
+        self.update_msg_label.setOpenExternalLinks(True)
+        self.update_msg_label.hide()
+        
         def go_to_convert():
             self.converter_view.reset_ui()
             self.stack.setCurrentIndex(1)
@@ -96,6 +115,7 @@ class MainWindow(QMainWindow):
         home_layout.addStretch()
         home_layout.addWidget(title)
         home_layout.addWidget(subtitle)
+        home_layout.addWidget(self.update_msg_label)
         home_layout.addWidget(btn_goto_convert)
         home_layout.addWidget(btn_goto_carousel)
         home_layout.addStretch()
