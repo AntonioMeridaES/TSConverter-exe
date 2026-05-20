@@ -46,10 +46,25 @@ jobs:
       run: |
         python -m PyInstaller --clean EKConverter.spec
         
-    - name: Upload Artifact
-      uses: actions/upload-artifact@v4
+        - name: Update Changelog
+      run: |
+        echo "## [${{ env.EXE_NAME }}] - $(date +%Y-%m-%d)" >> CHANGELOG.md
+        echo "- Description of improvements and bug fixes goes here." >> CHANGELOG.md
+
+    - name: Commit Changelog
+      uses: stefanzweifel/git-auto-commit-action@v5
       with:
-        name: EKConverter-Windows-Python-${{ matrix.python-version }}
-        path: dist/${{ env.EXE_NAME }}.exe
+        commit_message: Update CHANGELOG for ${{ env.EXE_NAME }}
+        branch: main
+        file_pattern: CHANGELOG.md
+
+    - name: Create Release
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: ${{ env.EXE_NAME }}
+        name: ${{ env.EXE_NAME }}
+        body_path: CHANGELOG.md
+        generate_release_notes: true
+
 
 
