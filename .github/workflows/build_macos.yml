@@ -43,14 +43,7 @@ jobs:
     - name: Update Changelog
       run: |
         echo "## [${{ env.EXE_NAME }}] - $(date +%Y-%m-%d)" >> CHANGELOG.md
-        echo "- Description of improvements and bug fixes goes here." >> CHANGELOG.md
-
-    - name: Commit Changelog
-      uses: stefanzweifel/git-auto-commit-action@v5
-      with:
-        commit_message: Update CHANGELOG for ${{ env.EXE_NAME }}
-        branch: main
-        file_pattern: CHANGELOG.md
+        echo "- Automated build for ${{ env.EXE_NAME }}." >> CHANGELOG.md
 
     - name: Delete Old Release (if exists)
       env:
