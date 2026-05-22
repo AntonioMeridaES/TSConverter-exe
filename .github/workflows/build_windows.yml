@@ -15,7 +15,16 @@ jobs:
     
     steps:
     - uses: actions/checkout@v4
-    
+
+    - name: Clean up old artifacts
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        gh api /repos/${{ github.repository }}/artifacts --paginate `
+          --jq '.artifacts[] | select(.expired == false) | .id' `
+          | ForEach-Object { gh api -X DELETE "/repos/${{ github.repository }}/artifacts/$_" } 2>$null
+        echo "Old artifacts cleaned (if any)"
+
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v5
       with:
@@ -45,13 +54,6 @@ jobs:
     - name: Build with PyInstaller
       run: |
         python -m PyInstaller --clean EKConverter.spec
-
-    - name: Upload Artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: ${{ env.EXE_NAME }}
-        path: dist/
-        retention-days: 1
 
     - name: Update Changelog
       run: |
