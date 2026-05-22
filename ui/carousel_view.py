@@ -2,7 +2,8 @@ import os
 from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, 
                              QLineEdit, QPushButton, QFileDialog, QTextEdit,
                              QListWidget, QAbstractItemView, QSpinBox, QListWidgetItem, QMessageBox)
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, QSize
+import qtawesome as qta
 from core.ffmpeg_processor import FFmpegWorker, MediaProcessor
 from ui.progress_ring import ProgressRing
 from ui.drag_drop_list import DragDropListWidget
@@ -27,7 +28,8 @@ class CarouselView(QWidget):
         self.img_list.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.img_list.filesDropped.connect(self.handle_files_dropped)
         
-        btn_add_img = QPushButton("➕ Añadir\nImágenes")
+        btn_add_img = QPushButton(" Añadir\nImágenes")
+        btn_add_img.setIcon(qta.icon('mdi.plus', color='#463a86'))
         btn_add_img.clicked.connect(self.add_images)
         btn_add_img.setStyleSheet("""
             QPushButton {
@@ -42,7 +44,8 @@ class CarouselView(QWidget):
             }
         """)
         
-        btn_rm_img = QPushButton("➖ Quitar\nSelección")
+        btn_rm_img = QPushButton(" Quitar\nSelección")
+        btn_rm_img.setIcon(qta.icon('mdi.delete', color='#463a86'))
         btn_rm_img.clicked.connect(self.remove_images)
         btn_rm_img.setStyleSheet("""
             QPushButton {
@@ -68,11 +71,12 @@ class CarouselView(QWidget):
         
         # Duration per image with stepper style
         dur_layout = QHBoxLayout()
-        dur_label = QLabel("⏱️ Duración por imagen (seg):")
+        dur_label = QLabel(" Duración por imagen (seg):")
         dur_layout.addWidget(dur_label)
         
         self.dur_value = 5
         self.btn_dur_minus = QPushButton()
+        self.btn_dur_minus.setIcon(qta.icon('mdi.minus', color='#463a86'))
         self.btn_dur_minus.setFixedSize(36, 36)
         self.btn_dur_minus.setStyleSheet("""
             QPushButton {
@@ -84,13 +88,6 @@ class CarouselView(QWidget):
                 background-color: #e5e0f0;
             }
         """)
-        minus_layout = QHBoxLayout(self.btn_dur_minus)
-        minus_layout.setContentsMargins(0, 0, 0, 0)
-        minus_layout.setAlignment(Qt.AlignCenter)
-        lbl_minus = QLabel("−")
-        lbl_minus.setAlignment(Qt.AlignCenter)
-        lbl_minus.setStyleSheet("font-size: 22px; font-weight: bold; color: #463a86; border: none; background: transparent; padding-bottom: 2px;")
-        minus_layout.addWidget(lbl_minus)
         self.btn_dur_minus.clicked.connect(self.decrease_duration)
         
         self.lbl_dur_value = QLabel(str(self.dur_value))
@@ -99,6 +96,7 @@ class CarouselView(QWidget):
         self.lbl_dur_value.setStyleSheet("background-color: #F8F6FA; border: 2px solid #c4bed8; border-radius: 4px; font-weight: bold; font-size: 16px;")
         
         self.btn_dur_plus = QPushButton()
+        self.btn_dur_plus.setIcon(qta.icon('mdi.plus', color='#463a86'))
         self.btn_dur_plus.setFixedSize(36, 36)
         self.btn_dur_plus.setStyleSheet("""
             QPushButton {
@@ -110,13 +108,6 @@ class CarouselView(QWidget):
                 background-color: #e5e0f0;
             }
         """)
-        plus_layout = QHBoxLayout(self.btn_dur_plus)
-        plus_layout.setContentsMargins(0, 0, 0, 0)
-        plus_layout.setAlignment(Qt.AlignCenter)
-        lbl_plus = QLabel("+")
-        lbl_plus.setAlignment(Qt.AlignCenter)
-        lbl_plus.setStyleSheet("font-size: 22px; font-weight: bold; color: #463a86; border: none; background: transparent; padding-bottom: 4px;")
-        plus_layout.addWidget(lbl_plus)
         self.btn_dur_plus.clicked.connect(self.increase_duration)
         
         dur_layout.addWidget(self.btn_dur_minus)
@@ -129,7 +120,8 @@ class CarouselView(QWidget):
         self.audio_edit = QLineEdit()
         self.audio_edit.setReadOnly(True)
         self.audio_edit.setPlaceholderText("Arrastra un audio o búscalo...")
-        btn_browse_audio = QPushButton("Buscar")
+        btn_browse_audio = QPushButton(" Buscar")
+        btn_browse_audio.setIcon(qta.icon('mdi.folder-search', color='#463a86'))
         btn_browse_audio.clicked.connect(self.browse_audio)
         btn_browse_audio.setStyleSheet("""
             QPushButton {
@@ -152,7 +144,8 @@ class CarouselView(QWidget):
         self.output_edit = QLineEdit()
         self.output_edit.setReadOnly(True)
         self.output_edit.setPlaceholderText("Ruta de salida (.ts)...")
-        btn_browse_out = QPushButton("Buscar")
+        btn_browse_out = QPushButton(" Buscar")
+        btn_browse_out.setIcon(qta.icon('mdi.folder-search', color='#463a86'))
         btn_browse_out.clicked.connect(self.browse_output)
         btn_browse_out.setStyleSheet("""
             QPushButton {
@@ -196,7 +189,8 @@ class CarouselView(QWidget):
         ring_layout.addStretch()
 
         # Post-completion action buttons (Open Folder & Play)
-        self.btn_open_result = QPushButton("📁 Abrir Ruta del Archivo")
+        self.btn_open_result = QPushButton(" Abrir Ruta del Archivo")
+        self.btn_open_result.setIcon(qta.icon('mdi.folder-open', color='#FFFFFF'))
         self.btn_open_result.clicked.connect(self.open_result)
         self.btn_open_result.hide()
         self.btn_open_result.setStyleSheet("""
@@ -213,7 +207,8 @@ class CarouselView(QWidget):
             }
         """)
 
-        self.btn_play_result = QPushButton("▶️ Reproducir")
+        self.btn_play_result = QPushButton(" Reproducir")
+        self.btn_play_result.setIcon(qta.icon('mdi.play', color='#FFFFFF'))
         self.btn_play_result.clicked.connect(self.play_result)
         self.btn_play_result.hide()
         self.btn_play_result.setStyleSheet("""
@@ -235,10 +230,12 @@ class CarouselView(QWidget):
         self.action_layout.addWidget(self.btn_play_result)
         
         # Action
-        self.btn_create = QPushButton("Crear Carrusel .TS")
+        self.btn_create = QPushButton(" Crear Carrusel .TS")
+        self.btn_create.setIcon(qta.icon('mdi.view-carousel', color='#FFFFFF'))
         self.btn_create.clicked.connect(self.start_creation)
         
-        self.btn_cancel = QPushButton("Cancelar")
+        self.btn_cancel = QPushButton(" Cancelar")
+        self.btn_cancel.setIcon(qta.icon('mdi.close', color='#FFFFFF'))
         self.btn_cancel.setEnabled(False)
         self.btn_cancel.clicked.connect(self.cancel_creation)
         self.btn_cancel.setStyleSheet("""
@@ -310,7 +307,8 @@ class CarouselView(QWidget):
         if files:
             for f in files:
                 item = QListWidgetItem()
-                item.setText(f"🖼️  {os.path.basename(f)}")
+                item.setText(f"{os.path.basename(f)}")
+                item.setIcon(qta.icon("mdi.image", color="#463a86"))
                 item.setData(Qt.UserRole, f)
                 self.img_list.addItem(item)
 

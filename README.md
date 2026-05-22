@@ -1,4 +1,4 @@
-# EKConverter v2.0.1 🚀
+# EKConverter v2.1.0 🚀
 
 **EKConverter** es una herramienta profesional de escritorio diseñada para la conversión de medios y generación de secuencias de transporte (.ts) compatibles con moduladores digitales, específicamente optimizada para el modelo **MD HD EASY**.
 
@@ -13,6 +13,8 @@
 *   **Advertencia de Sobrescritura Nativa de Windows**: Al presionar el botón de generación, si el archivo de salida ya existe físicamente en el disco, se lanzará una ventana clásica y nativa de alerta del sistema de Windows (`MessageBoxW`) preguntando si se desea reemplazar.
 *   **Acceso Directo Post-Procesamiento**: Al finalizar con éxito, se activan y muestran los botones de `📁 Abrir Ruta del Archivo` y `▶️ Reproducir` unificados con los colores primarios del tema.
 *   **Interfaz Moderna**: UI intuitiva desarrollada en PyQt5 con soporte nativo para pantallas de alta resolución (HiDPI/4K), botones circulares (`+` y `−`) perfectamente centrados mediante alineación por layouts.
+*   **Iconografía Vectorial con QtAwesome**: Todos los iconos de la interfaz utilizan la librería [`qtawesome`](https://github.com/spyder-ide/qtawesome), que proporciona acceso a la colección [Material Design Icons (MDI)](https://pictogrammers.com/library/mdi/) como fuentes vectoriales escalables. Esto reemplaza el uso de emojis Unicode, garantizando una representación visual consistente, nítida y alineada en cualquier sistema operativo y resolución de pantalla.
+*   **Comprobación Automática de Actualizaciones**: Al iniciar la aplicación, se consulta en segundo plano (sin bloquear la interfaz) la página oficial de descargas para detectar si existe una versión más reciente. Si se encuentra una actualización, se muestra una notificación no intrusiva con un enlace directo de descarga.
 *   **Procesamiento Robusto**: Motor basado en FFmpeg para una conversión rápida y fiable.
 
 ## 🛠️ Especificaciones Técnicas de Salida
@@ -54,11 +56,11 @@ El proyecto está configurado para compilarse usando PyInstaller a través de su
 
 *   **Windows**:
     ```powershell
-    # Compilar con el nombre por defecto (EKConverter_v2.0.1)
+    # Compilar con el nombre por defecto (EKConverter_v2.1.0)
     python -m PyInstaller --clean EKConverter.spec
     
     # O especificando un nombre personalizado si se desea
-    $env:EXE_NAME="EKConverter_v2.0.1"; python -m PyInstaller --clean EKConverter.spec
+    $env:EXE_NAME="EKConverter_v2.1.0"; python -m PyInstaller --clean EKConverter.spec
     ```
 *   **macOS / Linux**:
     ```bash
@@ -71,11 +73,19 @@ El proyecto está configurado para compilarse usando PyInstaller a través de su
 
 ## 🧪 Pruebas Unitarias
 
-Para verificar el correcto funcionamiento del sistema y la suite de tests:
+El proyecto cuenta con una suite completa de pruebas automatizadas construida sobre `pytest` y `pytest-qt`. La suite valida los componentes críticos de la aplicación sin interferir con el entorno del usuario:
+
+*   **Procesamiento Multimedia (`test_ffmpeg_processor.py`)**: Verifica comandos de conversión, generación de concatenaciones, validación de extensiones y archivos inexistentes.
+*   **Interfaz de Usuario (`test_ui.py`)**: Asegura la correcta instanciación de ventanas, validación del Drag & Drop, listados dinámicos y dependencias. Se hacen simulaciones ("mocks") de las peticiones de red iniciales para que la ejecución sea ultrarrápida (menos de 1 segundo) y evitar cuelgues.
+*   **Sistema de Versiones (`test_update_checker.py`)**: Comprueba la lógica de verificación de versiones mayores/menores simulando respuestas HTML de descarga.
+
+Para ejecutar toda la suite de pruebas de una sola vez:
 
 ```powershell
-python -m pytest tests/ -v
+python -m pytest -v
 ```
+
+> **Nota para usuarios de Windows:** Es posible que al finalizar con éxito (ej. `15 passed in 0.60s`), veas un mensaje de error del tipo `PermissionError: [WinError 5] Acceso denegado` apuntando a la carpeta `pytest-current`. Este es un [fallo conocido e inofensivo de pytest](https://github.com/pytest-dev/pytest/issues) en Windows al intentar limpiar sus propias carpetas temporales demasiado rápido. No afecta en absoluto al resultado de las pruebas.
 
 ## 🛡️ Análisis de Seguridad y Vulnerabilidades (CVSS v3.1)
 
@@ -128,7 +138,7 @@ La interfaz de EKConverter ha sido diseñada siguiendo los principios clásicos 
 > *El lenguaje y los iconos deben corresponderse con el mundo del usuario.*
 
 - Terminología familiar: "Convertir", "Reproducir", "Abrir Ruta del Archivo", "Carrusel", etc. en lugar de tecnicismos internos.
-- Iconos emoji intuitivos: `🎬` para vídeo, `🖼️` para imágenes, `🎵` para audio, `📁` para abrir carpeta, `▶️` para reproducir.
+- **Iconos vectoriales Material Design** vía `qtawesome` (colección MDI): `mdi.movie-open-play` para vídeo, `mdi.image` para imágenes, `mdi.folder-search` para buscar archivo, `mdi.folder-open` para abrir carpeta, `mdi.play` para reproducir, `mdi.home` para inicio, etc. A diferencia de los emojis Unicode, estos iconos se renderizan como fuentes vectoriales con color y tamaño controlados, garantizando apariencia uniforme en Windows, macOS y Linux.
 - Confirmación de sobrescritura con la ventana nativa de Windows, igual que hacen el Explorador de Archivos y otras herramientas del SO.
 
 ### 3. 🛡️ Control y Libertad del Usuario

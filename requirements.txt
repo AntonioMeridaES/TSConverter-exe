@@ -3,3 +3,4 @@ imageio-ffmpeg
 pytest
 pytest-mock
 pytest-qt
+qtawesome

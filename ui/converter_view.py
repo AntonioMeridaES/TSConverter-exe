@@ -2,7 +2,8 @@ import os
 from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, 
                              QLineEdit, QPushButton, QFileDialog, QTextEdit, 
                              QListWidget, QSpinBox, QListWidgetItem, QMessageBox)
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, QSize
+import qtawesome as qta
 from core.ffmpeg_processor import SequenceWorker, MediaProcessor
 from ui.progress_ring import ProgressRing
 from ui.drag_drop_list import DragDropListWidget
@@ -23,7 +24,8 @@ class ConverterView(QWidget):
         self.file_list.filesDropped.connect(self.add_files_list)
         
         # Buttons with hierarchy
-        btn_add = QPushButton("➕ Añadir")
+        btn_add = QPushButton(" Añadir")
+        btn_add.setIcon(qta.icon('mdi.plus', color='#463a86'))
         btn_add.clicked.connect(self.add_files)
         btn_add.setStyleSheet("""
             QPushButton {
@@ -38,7 +40,8 @@ class ConverterView(QWidget):
             }
         """)
         
-        btn_up = QPushButton("🔼 Subir")
+        btn_up = QPushButton(" Subir")
+        btn_up.setIcon(qta.icon('mdi.chevron-up', color='#463a86'))
         btn_up.clicked.connect(self.move_up)
         btn_up.setStyleSheet("""
             QPushButton {
@@ -53,7 +56,8 @@ class ConverterView(QWidget):
             }
         """)
         
-        btn_down = QPushButton("🔽 Bajar")
+        btn_down = QPushButton(" Bajar")
+        btn_down.setIcon(qta.icon('mdi.chevron-down', color='#463a86'))
         btn_down.clicked.connect(self.move_down)
         btn_down.setStyleSheet("""
             QPushButton {
@@ -68,7 +72,8 @@ class ConverterView(QWidget):
             }
         """)
         
-        btn_remove = QPushButton("➖ Borrar")
+        btn_remove = QPushButton(" Borrar")
+        btn_remove.setIcon(qta.icon('mdi.delete', color='#463a86'))
         btn_remove.clicked.connect(self.remove_file)
         btn_remove.setStyleSheet("""
             QPushButton {
@@ -92,11 +97,12 @@ class ConverterView(QWidget):
         
         # Duration for images with stepper style
         dur_layout = QHBoxLayout()
-        dur_label = QLabel("⏱️ Duración imágenes (seg):")
+        dur_label = QLabel(" Duración imágenes (seg):")
         dur_layout.addWidget(dur_label)
         
         self.dur_value = 5
         self.btn_dur_minus = QPushButton()
+        self.btn_dur_minus.setIcon(qta.icon('mdi.minus', color='#463a86'))
         self.btn_dur_minus.setFixedSize(36, 36)
         self.btn_dur_minus.setStyleSheet("""
             QPushButton {
@@ -108,13 +114,6 @@ class ConverterView(QWidget):
                 background-color: #e5e0f0;
             }
         """)
-        minus_layout = QHBoxLayout(self.btn_dur_minus)
-        minus_layout.setContentsMargins(0, 0, 0, 0)
-        minus_layout.setAlignment(Qt.AlignCenter)
-        lbl_minus = QLabel("−")
-        lbl_minus.setAlignment(Qt.AlignCenter)
-        lbl_minus.setStyleSheet("font-size: 22px; font-weight: bold; color: #463a86; border: none; background: transparent; padding-bottom: 2px;")
-        minus_layout.addWidget(lbl_minus)
         self.btn_dur_minus.clicked.connect(self.decrease_duration)
         
         self.lbl_dur_value = QLabel(str(self.dur_value))
@@ -123,6 +122,7 @@ class ConverterView(QWidget):
         self.lbl_dur_value.setStyleSheet("background-color: #F8F6FA; border: 2px solid #c4bed8; border-radius: 4px; font-weight: bold; font-size: 16px;")
         
         self.btn_dur_plus = QPushButton()
+        self.btn_dur_plus.setIcon(qta.icon('mdi.plus', color='#463a86'))
         self.btn_dur_plus.setFixedSize(36, 36)
         self.btn_dur_plus.setStyleSheet("""
             QPushButton {
@@ -134,13 +134,6 @@ class ConverterView(QWidget):
                 background-color: #e5e0f0;
             }
         """)
-        plus_layout = QHBoxLayout(self.btn_dur_plus)
-        plus_layout.setContentsMargins(0, 0, 0, 0)
-        plus_layout.setAlignment(Qt.AlignCenter)
-        lbl_plus = QLabel("+")
-        lbl_plus.setAlignment(Qt.AlignCenter)
-        lbl_plus.setStyleSheet("font-size: 22px; font-weight: bold; color: #463a86; border: none; background: transparent; padding-bottom: 4px;")
-        plus_layout.addWidget(lbl_plus)
         self.btn_dur_plus.clicked.connect(self.increase_duration)
         
         dur_layout.addWidget(self.btn_dur_minus)
@@ -153,7 +146,8 @@ class ConverterView(QWidget):
         self.output_edit = QLineEdit()
         self.output_edit.setPlaceholderText("Ruta de salida (.ts)...")
         self.output_edit.setReadOnly(True)
-        btn_browse_out = QPushButton("Buscar")
+        btn_browse_out = QPushButton(" Buscar")
+        btn_browse_out.setIcon(qta.icon('mdi.folder-search', color='#463a86'))
         btn_browse_out.clicked.connect(self.browse_output)
         btn_browse_out.setStyleSheet("""
             QPushButton {
@@ -197,7 +191,8 @@ class ConverterView(QWidget):
         ring_layout.addStretch()
 
         # Post-completion action buttons (Open Folder & Play)
-        self.btn_open_result = QPushButton("📁 Abrir Ruta del Archivo")
+        self.btn_open_result = QPushButton(" Abrir Ruta del Archivo")
+        self.btn_open_result.setIcon(qta.icon('mdi.folder-open', color='#FFFFFF'))
         self.btn_open_result.clicked.connect(self.open_result)
         self.btn_open_result.hide()
         self.btn_open_result.setStyleSheet("""
@@ -214,7 +209,8 @@ class ConverterView(QWidget):
             }
         """)
 
-        self.btn_play_result = QPushButton("▶️ Reproducir")
+        self.btn_play_result = QPushButton(" Reproducir")
+        self.btn_play_result.setIcon(qta.icon('mdi.play', color='#FFFFFF'))
         self.btn_play_result.clicked.connect(self.play_result)
         self.btn_play_result.hide()
         self.btn_play_result.setStyleSheet("""
@@ -236,10 +232,12 @@ class ConverterView(QWidget):
         self.action_layout.addWidget(self.btn_play_result)
         
         # Action buttons
-        self.btn_convert = QPushButton("Convertir a .TS")
+        self.btn_convert = QPushButton(" Convertir a .TS")
+        self.btn_convert.setIcon(qta.icon('mdi.movie-open-play', color='#FFFFFF'))
         self.btn_convert.clicked.connect(self.start_conversion)
         
-        self.btn_cancel = QPushButton("Cancelar")
+        self.btn_cancel = QPushButton(" Cancelar")
+        self.btn_cancel.setIcon(qta.icon('mdi.close', color='#FFFFFF'))
         self.btn_cancel.setEnabled(False)
         self.btn_cancel.clicked.connect(self.cancel_conversion)
         self.btn_cancel.setStyleSheet("""
@@ -305,7 +303,7 @@ class ConverterView(QWidget):
                 item = QListWidgetItem()
                 ext = os.path.splitext(f)[1].lower()
                 is_image = ext in ['.png', '.jpg', '.jpeg', '.bmp']
-                icon = "🖼️" if is_image else "🎬"
+                icon = ""
                 
                 duration_str = ""
                 try:
@@ -321,7 +319,8 @@ class ConverterView(QWidget):
                 except Exception:
                     pass
                 
-                item.setText(f"{icon}  {os.path.basename(f)}{duration_str}")
+                item.setText(f"{os.path.basename(f)}{duration_str}")
+                item.setIcon(qta.icon("mdi.image" if is_image else "mdi.movie", color="#463a86"))
                 item.setData(Qt.UserRole, f)
                 self.file_list.addItem(item)
             

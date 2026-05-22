@@ -11,6 +11,7 @@ from ui.main_window import MainWindow
 def test_mainwindow_instantiation(qtbot, mocker):
     # Mock any potentially problematic initializations if needed
     # For instance, if main_window uses QSettings or checks for paths, we mock them
+    mocker.patch('ui.main_window.MainWindow.check_for_updates')
     
     # Try to instantiate the MainWindow
     try:
@@ -44,8 +45,8 @@ def test_carousel_view_audio_drag_drop(qtbot):
     
     # Check that images were added to the list widget
     assert view.img_list.count() == 2
-    assert view.img_list.item(0).text() == '🖼️  img1.png'
-    assert view.img_list.item(1).text() == '🖼️  img2.jpg'
+    assert view.img_list.item(0).text() == 'img1.png'
+    assert view.img_list.item(1).text() == 'img2.jpg'
     
     # Check that paths are correctly stored in UserRole
     from PyQt5.QtCore import Qt

@@ -1,7 +1,8 @@
 from PyQt5.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, 
                              QPushButton, QStackedWidget, QLabel, QHBoxLayout)
 from PyQt5.QtGui import QIcon
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, QSize
+import qtawesome as qta
 from ui.converter_view import ConverterView
 from ui.carousel_view import CarouselView
 
@@ -42,7 +43,9 @@ class MainWindow(QMainWindow):
         # Header/Navigation
         nav_layout = QHBoxLayout()
         nav_layout.setContentsMargins(20, 10, 20, 0)
-        self.btn_home = QPushButton("🏠 Inicio")
+        self.btn_home = QPushButton(" Inicio")
+        self.btn_home.setIcon(qta.icon('mdi.home', color='#463a86'))
+        self.btn_home.setIconSize(QSize(20, 20))
         self.btn_home.clicked.connect(lambda: self.stack.setCurrentIndex(0))
         self.btn_home.setStyleSheet("""
             QPushButton {
@@ -88,7 +91,9 @@ class MainWindow(QMainWindow):
             self.converter_view.reset_ui()
             self.stack.setCurrentIndex(1)
             
-        btn_goto_convert = QPushButton("🎬 Transformar Video a .TS")
+        btn_goto_convert = QPushButton(" Transformar Video a .TS")
+        btn_goto_convert.setIcon(qta.icon('mdi.movie-open-play', color='#FFFFFF'))
+        btn_goto_convert.setIconSize(QSize(24, 24))
         btn_goto_convert.setMinimumSize(320, 60)
         btn_goto_convert.setStyleSheet("""
             QPushButton {
@@ -102,7 +107,9 @@ class MainWindow(QMainWindow):
             self.carousel_view.reset_ui()
             self.stack.setCurrentIndex(2)
             
-        btn_goto_carousel = QPushButton("🖼️ Crear Carrusel .TS")
+        btn_goto_carousel = QPushButton(" Crear Carrusel .TS")
+        btn_goto_carousel.setIcon(qta.icon('mdi.view-carousel', color='#FFFFFF'))
+        btn_goto_carousel.setIconSize(QSize(24, 24))
         btn_goto_carousel.setMinimumSize(320, 60)
         btn_goto_carousel.setStyleSheet("""
             QPushButton {
