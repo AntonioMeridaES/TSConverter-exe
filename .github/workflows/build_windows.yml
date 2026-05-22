@@ -51,6 +51,7 @@ jobs:
       with:
         name: ${{ env.EXE_NAME }}
         path: dist/
+        retention-days: 1
 
     - name: Update Changelog
       run: |
@@ -63,6 +64,12 @@ jobs:
         commit_message: Update CHANGELOG for ${{ env.EXE_NAME }}
         branch: main
         file_pattern: CHANGELOG.md
+
+    - name: Delete Old Release (if exists)
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        gh release delete "${{ env.EXE_NAME }}" --yes --cleanup-tag || true
 
     - name: Create Release
       uses: softprops/action-gh-release@v2
