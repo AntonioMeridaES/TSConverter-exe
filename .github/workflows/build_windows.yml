@@ -16,15 +16,6 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    - name: Clean up old artifacts
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: |
-        gh api /repos/${{ github.repository }}/artifacts --paginate `
-          --jq '.artifacts[] | select(.expired == false) | .id' `
-          | ForEach-Object { gh api -X DELETE "/repos/${{ github.repository }}/artifacts/$_" } 2>$null
-        echo "Old artifacts cleaned (if any)"
-
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v5
       with:
