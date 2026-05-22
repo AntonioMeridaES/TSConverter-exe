@@ -66,6 +66,7 @@ jobs:
     - name: Create Release
       uses: softprops/action-gh-release@v2
       with:
+        files: dist/*.app
         tag_name: ${{ env.EXE_NAME }}
         name: ${{ env.EXE_NAME }}
         body_path: CHANGELOG.md

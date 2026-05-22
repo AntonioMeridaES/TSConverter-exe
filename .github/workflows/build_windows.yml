@@ -45,11 +45,17 @@ jobs:
     - name: Build with PyInstaller
       run: |
         python -m PyInstaller --clean EKConverter.spec
-        
-        - name: Update Changelog
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ env.EXE_NAME }}
+        path: dist/
+
+    - name: Update Changelog
       run: |
         echo "## [${{ env.EXE_NAME }}] - $(date +%Y-%m-%d)" >> CHANGELOG.md
-        echo "- Description of improvements and bug fixes goes here." >> CHANGELOG.md
+        echo "- Automated build for ${{ env.EXE_NAME }}." >> CHANGELOG.md
 
     - name: Commit Changelog
       uses: stefanzweifel/git-auto-commit-action@v5
@@ -61,6 +67,7 @@ jobs:
     - name: Create Release
       uses: softprops/action-gh-release@v2
       with:
+        files: dist/*
         tag_name: ${{ env.EXE_NAME }}
         name: ${{ env.EXE_NAME }}
         body_path: CHANGELOG.md
