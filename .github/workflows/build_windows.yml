@@ -2,7 +2,9 @@ name: Build Windows Executables
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
+      - 'version*'
   workflow_dispatch:
 
 jobs:
@@ -48,6 +50,12 @@ jobs:
       run: |
         python -m PyInstaller --clean EKConverter.spec
 
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ env.EXE_NAME }}
+        path: dist/${{ env.EXE_NAME }}.exe
+
     - name: Update Changelog
       run: |
         echo "## [${{ env.EXE_NAME }}] - $(date +%Y-%m-%d)" >> CHANGELOG.md
@@ -61,6 +69,3 @@ jobs:
         name: EKConverter v2.0.1
         body_path: CHANGELOG.md
         generate_release_notes: true
-
-
-

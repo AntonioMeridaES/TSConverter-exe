@@ -24,13 +24,13 @@ def test_validate_file_invalid_extension(tmp_path):
     # Should raise ValueError for invalid extension
     with pytest.raises(ValueError) as excinfo:
         MediaProcessor.validate_file(str(temp_file), ['.mp4', '.avi'])
-    assert "ExtensiÃ³n no permitida" in str(excinfo.value)
+    assert "Extensión no permitida" in str(excinfo.value)
 
 def test_validate_file_nonexistent():
     # Should raise ValueError for nonexistent file
     with pytest.raises(ValueError) as excinfo:
         MediaProcessor.validate_file("nonexistent_file.mp4", ['.mp4'])
-    assert "Archivo invÃ¡lido o inexistente" in str(excinfo.value)
+    assert "Archivo inválido o inexistente" in str(excinfo.value)
 
 def test_get_convert_command(mocker, tmp_path):
     # Mock validate_file to just return the input path to avoid creating actual files

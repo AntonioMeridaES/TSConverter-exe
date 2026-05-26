@@ -3,6 +3,10 @@
 
 import sys
 import os
+
+# Ensure project root is in sys.path so collect_submodules finds the local modules
+sys.path.insert(0, os.path.abspath('.'))
+
 from PyInstaller.utils.hooks import collect_submodules, collect_data_files
 
 block_cipher = None
@@ -74,6 +78,3 @@ if is_mac:
             'LSBackgroundOnly': 'False',
         },
     )
-
-
-

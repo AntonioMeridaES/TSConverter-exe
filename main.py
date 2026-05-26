@@ -5,7 +5,7 @@ from PyQt5.QtCore import Qt
 from gui_views.main_window import MainWindow
 
 def main():
-    # HiDPI scaling â€” MUST be set before QApplication is created
+    # HiDPI scaling — MUST be set before QApplication is created
     os.environ["QT_AUTO_SCREEN_SCALE_FACTOR"] = "1"
     QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
     QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)

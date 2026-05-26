@@ -21,7 +21,7 @@ def test_mainwindow_instantiation(qtbot, mocker):
         assert window is not None
         assert window.windowTitle() != ""
     except Exception as e:
-        pytest.fail(f"La ventana principal fallÃ³ al instanciarse: {str(e)}")
+        pytest.fail(f"La ventana principal falló al instanciarse: {str(e)}")
 
 def test_drag_drop_list_widget(qtbot):
     from gui_views.drag_drop_list import DragDropListWidget

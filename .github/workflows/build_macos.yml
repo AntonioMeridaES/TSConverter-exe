@@ -2,7 +2,9 @@ name: Build macOS Executable
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
+      - 'version*'
   workflow_dispatch:
 
 jobs:
@@ -52,6 +54,12 @@ jobs:
         cd dist
         zip -r ${{ env.EXE_NAME }}.zip *.app
 
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ env.EXE_NAME }}
+        path: dist/${{ env.EXE_NAME }}.zip
+
     - name: Create Release
       uses: softprops/action-gh-release@v2
       with:
@@ -60,6 +68,3 @@ jobs:
         name: EKConverter v2.0.1
         body_path: CHANGELOG.md
         generate_release_notes: true
-
-
-

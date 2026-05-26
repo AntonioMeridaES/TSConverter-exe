@@ -30,7 +30,7 @@ class MainWindow(QMainWindow):
         self.update_checker.start()
 
     def show_update_message(self, version, url):
-        msg = f'Â¡Hay una nueva versiÃ³n disponible ({version})! <a href="{url}" style="color: #d9534f; text-decoration: underline;">Haz clic aquÃ­ para descargarla</a>'
+        msg = f'¡Hay una nueva versión disponible ({version})! <a href="{url}" style="color: #d9534f; text-decoration: underline;">Haz clic aquí para descargarla</a>'
         self.update_msg_label.setText(msg)
         self.update_msg_label.show()
 
@@ -77,7 +77,7 @@ class MainWindow(QMainWindow):
         title.setStyleSheet("font-size: 38px; font-weight: bold; color: #463a86; margin-bottom: 5px;")
         title.setAlignment(Qt.AlignCenter)
         
-        subtitle = QLabel("ConversiÃ³n multimedia profesional a Transport Stream (.TS)")
+        subtitle = QLabel("Conversión multimedia profesional a Transport Stream (.TS)")
         subtitle.setStyleSheet("font-size: 16px; font-weight: normal; color: #8c82b5; margin-bottom: 30px;")
         subtitle.setAlignment(Qt.AlignCenter)
         
@@ -178,7 +178,7 @@ class MainWindow(QMainWindow):
             }
             QLabel {
                 font-weight: bold;
-                color: #463a86; /* TÃ­tulos en lila oscuro */
+                color: #463a86; /* Títulos en lila oscuro */
                 background: transparent;
             }
             QProgressBar {
