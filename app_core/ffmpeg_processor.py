@@ -74,7 +74,7 @@ class FFmpegWorker(QThread):
                     self.finished.emit(False, "Proceso cancelado por el usuario.")
                 else:
                     error_context = "\n".join(error_log[-8:])
-                    self.finished.emit(False, f"Error en procesamiento (Código: {self.process.returncode}).\nDetalle de FFmpeg:\n{error_context}")
+                    self.finished.emit(False, f"Error en procesamiento (CÃ³digo: {self.process.returncode}).\nDetalle de FFmpeg:\n{error_context}")
                 
         except Exception as e:
             if not self._is_running:
@@ -118,7 +118,7 @@ class SequenceWorker(QThread):
                 
                 temp_ts_path = self.output_file if total_items == 1 else os.path.join(temp_dir, f"segment_{i:04d}.ts")
                 
-                # Resolución de FFmpeg robusta para PyInstaller (Multiplataforma)
+                # ResoluciÃ³n de FFmpeg robusta para PyInstaller (Multiplataforma)
                 if getattr(sys, 'frozen', False):
                     ext = ".exe" if os.name == 'nt' else ""
                     ffmpeg_exe = os.path.join(sys._MEIPASS, f"ffmpeg{ext}")
@@ -132,7 +132,7 @@ class SequenceWorker(QThread):
                         raise ValueError(f"No se pudo estandarizar la imagen: {item}")
                     scaled_img = scaled_img_paths[0]
                     
-                    self.log.emit("-> Generando segmento de vídeo (con audio silencioso)...")
+                    self.log.emit("-> Generando segmento de vÃ­deo (con audio silencioso)...")
                     command = [
                         ffmpeg_exe, "-y",
                         "-loop", "1", "-i", scaled_img,
@@ -149,10 +149,10 @@ class SequenceWorker(QThread):
                         temp_ts_path
                     ]
                 else:
-                    # Detectar si el vídeo tiene pista de audio
+                    # Detectar si el vÃ­deo tiene pista de audio
                     has_audio = False
                     try:
-                        # Resolución de FFmpeg robusta para PyInstaller
+                        # ResoluciÃ³n de FFmpeg robusta para PyInstaller
                         if getattr(sys, 'frozen', False):
                             ext = ".exe" if os.name == 'nt' else ""
                             ffmpeg_exe_probe = os.path.join(sys._MEIPASS, f"ffmpeg{ext}")
@@ -166,7 +166,7 @@ class SequenceWorker(QThread):
                     except:
                         pass # En caso de fallo asumimos sin audio para inyectar silencio por seguridad
                         
-                    self.log.emit("-> Transcodificando vídeo...")
+                    self.log.emit("-> Transcodificando vÃ­deo...")
                     
                     if has_audio:
                         command = MediaProcessor.get_convert_command(item, temp_ts_path)
@@ -217,7 +217,7 @@ class SequenceWorker(QThread):
                 self.process.wait()
                 
                 if self.process.returncode != 0:
-                    raise RuntimeError(f"FFmpeg falló al procesar el archivo {item}")
+                    raise RuntimeError(f"FFmpeg fallÃ³ al procesar el archivo {item}")
                     
                 temp_ts_files.append(temp_ts_path)
                 
@@ -258,11 +258,11 @@ class SequenceWorker(QThread):
                 self.process.wait()
                 
                 if self.process.returncode != 0:
-                    raise RuntimeError("FFmpeg falló al unir los segmentos.")
+                    raise RuntimeError("FFmpeg fallÃ³ al unir los segmentos.")
                     
                 self.progress.emit(100)
                 
-            self.finished.emit(True, "Secuencia completada con éxito.")
+            self.finished.emit(True, "Secuencia completada con Ã©xito.")
 
         except Exception as e:
             if not self._is_running:
@@ -323,20 +323,20 @@ class MediaProcessor:
         # Prevenir path traversal y asegurar que es un archivo absoluto y existente
         abs_path = os.path.abspath(filepath)
         if not os.path.exists(abs_path) or not os.path.isfile(abs_path):
-            raise ValueError(f"Archivo inválido o inexistente: {filepath}")
+            raise ValueError(f"Archivo invÃ¡lido o inexistente: {filepath}")
         
         ext = os.path.splitext(abs_path)[1].lower()
         if allowed_exts:
             if ext not in allowed_exts:
-                raise ValueError(f"Extensión no permitida: {ext}. Permitidas: {allowed_exts}")
+                raise ValueError(f"ExtensiÃ³n no permitida: {ext}. Permitidas: {allowed_exts}")
                 
-        # Mitigación DoS/Recursos: Límites de tamaño razonables (100MB imágenes, 30GB vídeo/audio)
+        # MitigaciÃ³n DoS/Recursos: LÃ­mites de tamaÃ±o razonables (100MB imÃ¡genes, 30GB vÃ­deo/audio)
         file_size = os.path.getsize(abs_path)
         is_image = ext in ['.png', '.jpg', '.jpeg', '.bmp']
         if is_image and file_size > 100 * 1024 * 1024:
-            raise ValueError(f"Archivo de imagen excede el límite de seguridad (100MB): {file_size / (1024*1024):.1f}MB")
+            raise ValueError(f"Archivo de imagen excede el lÃ­mite de seguridad (100MB): {file_size / (1024*1024):.1f}MB")
         elif not is_image and file_size > 30 * 1024 * 1024 * 1024:
-            raise ValueError(f"Archivo de video/audio excede el límite de seguridad (30GB): {file_size / (1024*1024*1024):.1f}GB")
+            raise ValueError(f"Archivo de video/audio excede el lÃ­mite de seguridad (30GB): {file_size / (1024*1024*1024):.1f}GB")
             
         return abs_path
 
@@ -353,7 +353,7 @@ class MediaProcessor:
             ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
         return [
             ffmpeg_exe, "-y", "-i", valid_in,
-            # Forzar resolución a 1080p, 30fps estables y pixel format estándar para compatibilidad DVB
+            # Forzar resoluciÃ³n a 1080p, 30fps estables y pixel format estÃ¡ndar para compatibilidad DVB
             "-vf", "fps=30,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2",
             "-aspect", "16:9",
             "-pix_fmt", "yuv420p",
@@ -363,18 +363,18 @@ class MediaProcessor:
             "-profile:v", "main", "-level", "4.0", # Perfil Main es universalmente compatible en teles
             "-g", "30", "-keyint_min", "30", # GOP estricto de 1 segundo
             "-bsf:v", "h264_mp4toannexb", 
-            # CBR estricto de Vídeo (Constante) necesario para moduladores de hardware
+            # CBR estricto de VÃ­deo (Constante) necesario para moduladores de hardware
             "-b:v", "8000k", "-minrate", "8000k", "-maxrate", "8000k", "-bufsize", "8000k", "-nal-hrd", "cbr",
-            "-c:a", "mp2", "-b:a", "256k", "-ar", "48000", "-ac", "2", # Forzar Stereo para concatenación
+            "-c:a", "mp2", "-b:a", "256k", "-ar", "48000", "-ac", "2", # Forzar Stereo para concatenaciÃ³n
             "-f", "mpegts",
-            "-muxrate", "10M", # Relleno de TS a velocidad constante (crítico para teles que pierden la imagen)
+            "-muxrate", "10M", # Relleno de TS a velocidad constante (crÃ­tico para teles que pierden la imagen)
             "-mpegts_flags", "resend_headers",
             output_file
         ]
 
     @staticmethod
     def get_convert_command_with_silent_audio(input_file, output_file):
-        """Convierte un vídeo sin audio inyectando una pista de silencio para no romper la concatenación"""
+        """Convierte un vÃ­deo sin audio inyectando una pista de silencio para no romper la concatenaciÃ³n"""
         valid_in = MediaProcessor.validate_file(input_file, ['.mp4', '.avi', '.mkv', '.mov', '.ts', '.wmv', '.flv'])
         if getattr(sys, 'frozen', False):
             ext = ".exe" if os.name == 'nt' else ""
@@ -394,7 +394,7 @@ class MediaProcessor:
             "-bsf:v", "h264_mp4toannexb", 
             "-b:v", "8000k", "-minrate", "8000k", "-maxrate", "8000k", "-bufsize", "8000k", "-nal-hrd", "cbr",
             "-c:a", "mp2", "-b:a", "256k", "-ar", "48000", "-ac", "2",
-            "-shortest", # Importante para que el silencio termine con el vídeo
+            "-shortest", # Importante para que el silencio termine con el vÃ­deo
             "-f", "mpegts",
             "-muxrate", "10M", 
             "-mpegts_flags", "resend_headers",
@@ -414,7 +414,7 @@ class MediaProcessor:
             if not valid_img:
                 continue
                 
-            # Evitar bombas de descompresión leyendo solo el tamaño antes de cargar la imagen entera en RAM
+            # Evitar bombas de descompresiÃ³n leyendo solo el tamaÃ±o antes de cargar la imagen entera en RAM
             reader = QImageReader(valid_img)
             size = reader.size()
             if size.width() > 16384 or size.height() > 16384:
@@ -492,7 +492,7 @@ class MediaProcessor:
             # -stream_loop -1 makes the audio loop indefinitely
             command.extend(["-stream_loop", "-1", "-i", valid_audio])
             
-        # Mapeo estricto de pistas para la TV (Vídeo en pista 0)
+        # Mapeo estricto de pistas para la TV (VÃ­deo en pista 0)
         command.extend(["-map", "0:v:0"])
         if audio_file:
             command.extend(["-map", "1:a:0"])
@@ -516,8 +516,9 @@ class MediaProcessor:
         command.extend([
             "-f", "mpegts",
             "-muxrate", "10M",
-            "-mpegts_flags", "resend_headers", # Fuerza reenvío de PMT/PAT
+            "-mpegts_flags", "resend_headers", # Fuerza reenvÃ­o de PMT/PAT
             output_file
         ])
         
         return command
+

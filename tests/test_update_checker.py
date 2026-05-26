@@ -53,3 +53,4 @@ def test_run_no_update(mock_urlopen, checker, qtbot):
         checker.run()
     
     assert len(emitted) == 0
+

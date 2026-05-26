@@ -40,3 +40,4 @@ class DragDropListWidget(QListWidget):
                 self.filesDropped.emit(files)
         else:
             event.ignore()
+

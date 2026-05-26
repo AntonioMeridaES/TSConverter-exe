@@ -3,6 +3,7 @@
 
 import sys
 import os
+from PyInstaller.utils.hooks import collect_submodules, collect_data_files
 
 block_cipher = None
 
@@ -21,16 +22,15 @@ ffmpeg_file = 'ffmpeg.exe' if is_win else 'ffmpeg'
 if os.path.exists(ffmpeg_file):
     datas.append((ffmpeg_file, '.'))
 
+# Dynamically collect ALL submodules (robust for Python 3.8 legacy builds)
+all_hidden = collect_submodules('gui_views') + collect_submodules('app_core')
+
 a = Analysis(
     ['main.py'],
     pathex=[os.path.abspath('.')],
     binaries=[],
     datas=datas,
-    hiddenimports=[
-        'gui_views', 'gui_views.main_window', 'gui_views.converter_view', 'gui_views.carousel_view', 
-        'gui_views.drag_drop_list', 'gui_views.progress_ring',
-        'app_core', 'app_core.ffmpeg_processor', 'app_core.update_checker'
-    ],
+    hiddenimports=all_hidden,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

@@ -34,7 +34,7 @@ class UpdateCheckerThread(QThread):
             latest_exe_url = None
             
             for url, v_str in matches:
-                # Omitir enlaces vacíos o temporales
+                # Omitir enlaces vacÃ­os o temporales
                 if not url or url.strip() == '#' or url.strip() == '':
                     continue
                     
@@ -44,7 +44,7 @@ class UpdateCheckerThread(QThread):
                     if url.startswith('http'):
                         latest_exe_url = url
                     else:
-                        # Extraer dominio base si la URL de actualización es completa
+                        # Extraer dominio base si la URL de actualizaciÃ³n es completa
                         from urllib.parse import urlparse
                         parsed_uri = urlparse(self.update_url)
                         base_url = '{uri.scheme}://{uri.netloc}'.format(uri=parsed_uri)
@@ -60,3 +60,4 @@ class UpdateCheckerThread(QThread):
         def parse(v):
             return [int(x) for x in re.findall(r'\d+', v)]
         return parse(v1) > parse(v2)
+

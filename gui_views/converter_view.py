@@ -24,7 +24,7 @@ class ConverterView(QWidget):
         self.file_list.filesDropped.connect(self.add_files_list)
         
         # Buttons with hierarchy
-        btn_add = QPushButton(" Añadir")
+        btn_add = QPushButton(" AÃ±adir")
         btn_add.setIcon(qta.icon('mdi.plus', color='#463a86'))
         btn_add.clicked.connect(self.add_files)
         btn_add.setStyleSheet("""
@@ -97,7 +97,7 @@ class ConverterView(QWidget):
         
         # Duration for images with stepper style
         dur_layout = QHBoxLayout()
-        dur_label = QLabel(" Duración imágenes (seg):")
+        dur_label = QLabel(" DuraciÃ³n imÃ¡genes (seg):")
         dur_layout.addWidget(dur_label)
         
         self.dur_value = 5
@@ -332,7 +332,7 @@ class ConverterView(QWidget):
                 self.output_edit.setText(out_file)
 
     def add_files(self):
-        files, _ = QFileDialog.getOpenFileNames(self, "Seleccionar Archivos (Vídeos e Imágenes)", "", "Medios (*.mp4 *.avi *.mkv *.mov *.ts *.jpg *.jpeg *.png *.bmp)")
+        files, _ = QFileDialog.getOpenFileNames(self, "Seleccionar Archivos (VÃ­deos e ImÃ¡genes)", "", "Medios (*.mp4 *.avi *.mkv *.mov *.ts *.jpg *.jpeg *.png *.bmp)")
         if files:
             self.add_files_list(files)
 
@@ -381,7 +381,7 @@ class ConverterView(QWidget):
                 # MB_YESNO = 4, MB_ICONWARNING = 48, MB_DEFBUTTON2 = 256, IDYES = 6
                 ret = ctypes.windll.user32.MessageBoxW(
                     0,
-                    f"El archivo '{os.path.basename(output_file)}' ya existe.\n¿Desea reemplazarlo?",
+                    f"El archivo '{os.path.basename(output_file)}' ya existe.\nÂ¿Desea reemplazarlo?",
                     "Confirmar guardar como",
                     4 | 48 | 256
                 )
@@ -392,7 +392,7 @@ class ConverterView(QWidget):
                 reply = QMessageBox.question(
                     self, 
                     "Confirmar guardar como",
-                    f"El archivo '{os.path.basename(output_file)}' ya existe.\n¿Desea reemplazarlo?",
+                    f"El archivo '{os.path.basename(output_file)}' ya existe.\nÂ¿Desea reemplazarlo?",
                     QMessageBox.Yes | QMessageBox.No, 
                     QMessageBox.No
                 )
@@ -400,7 +400,7 @@ class ConverterView(QWidget):
                     overwrite = True
             
             if not overwrite:
-                self.update_log("Conversión cancelada: el archivo de salida ya existe y se decidió no sobrescribir.")
+                self.update_log("ConversiÃ³n cancelada: el archivo de salida ya existe y se decidiÃ³ no sobrescribir.")
                 return
 
         try:
@@ -416,14 +416,14 @@ class ConverterView(QWidget):
             self.progress_ring.show()
             self.worker.start()
         except ValueError as ve:
-            self.update_log(f"Error de validación: {str(ve)}")
+            self.update_log(f"Error de validaciÃ³n: {str(ve)}")
         except Exception as e:
             self.update_log(f"Error inesperado: {str(e)}")
 
     def cancel_conversion(self):
         if self.worker and self.worker.isRunning():
             self.btn_cancel.setEnabled(False)
-            self.update_log("\nAbortando proceso a petición del usuario...")
+            self.update_log("\nAbortando proceso a peticiÃ³n del usuario...")
             self.worker.stop()
 
     def update_log(self, text):
@@ -433,10 +433,10 @@ class ConverterView(QWidget):
             return
             
         is_bold = False
-        if any(keyword in stripped for keyword in ["Error", "ERROR", "falló", "inválido", "inexistente", "excede", "cancelado"]):
+        if any(keyword in stripped for keyword in ["Error", "ERROR", "fallÃ³", "invÃ¡lido", "inexistente", "excede", "cancelado"]):
             color = "#c53030" # Dark red
             is_bold = True
-        elif any(keyword in stripped for keyword in ["ÉXITO", "completado exitosamente", "completada con éxito"]):
+        elif any(keyword in stripped for keyword in ["Ã‰XITO", "completado exitosamente", "completada con Ã©xito"]):
             color = "#2e7d32" # Dark green
             is_bold = True
         elif any(keyword in stripped for keyword in ["Iniciando", "Procesando", "Uniendo", "Estandarizando", "Aviso"]):
@@ -458,7 +458,7 @@ class ConverterView(QWidget):
         self.progress_ring.hide()
         self.btn_convert.setEnabled(True)
         self.btn_cancel.setEnabled(False)
-        self.update_log(f"\n--- {'ÉXITO' if success else 'ERROR'} ---")
+        self.update_log(f"\n--- {'Ã‰XITO' if success else 'ERROR'} ---")
         self.update_log(message)
         
         if success:
@@ -491,3 +491,4 @@ class ConverterView(QWidget):
                     subprocess.call(['open', output_file] if sys.platform == 'darwin' else ['xdg-open', output_file])
             except Exception as e:
                 self.update_log(f"No se pudo reproducir el archivo: {str(e)}")
+

@@ -28,7 +28,7 @@ class CarouselView(QWidget):
         self.img_list.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.img_list.filesDropped.connect(self.handle_files_dropped)
         
-        btn_add_img = QPushButton(" Añadir\nImágenes")
+        btn_add_img = QPushButton(" AÃ±adir\nImÃ¡genes")
         btn_add_img.setIcon(qta.icon('mdi.plus', color='#463a86'))
         btn_add_img.clicked.connect(self.add_images)
         btn_add_img.setStyleSheet("""
@@ -44,7 +44,7 @@ class CarouselView(QWidget):
             }
         """)
         
-        btn_rm_img = QPushButton(" Quitar\nSelección")
+        btn_rm_img = QPushButton(" Quitar\nSelecciÃ³n")
         btn_rm_img.setIcon(qta.icon('mdi.delete', color='#463a86'))
         btn_rm_img.clicked.connect(self.remove_images)
         btn_rm_img.setStyleSheet("""
@@ -71,7 +71,7 @@ class CarouselView(QWidget):
         
         # Duration per image with stepper style
         dur_layout = QHBoxLayout()
-        dur_label = QLabel(" Duración por imagen (seg):")
+        dur_label = QLabel(" DuraciÃ³n por imagen (seg):")
         dur_layout.addWidget(dur_label)
         
         self.dur_value = 5
@@ -119,7 +119,7 @@ class CarouselView(QWidget):
         audio_layout = QHBoxLayout()
         self.audio_edit = QLineEdit()
         self.audio_edit.setReadOnly(True)
-        self.audio_edit.setPlaceholderText("Arrastra un audio o búscalo...")
+        self.audio_edit.setPlaceholderText("Arrastra un audio o bÃºscalo...")
         btn_browse_audio = QPushButton(" Buscar")
         btn_browse_audio.setIcon(qta.icon('mdi.folder-search', color='#463a86'))
         btn_browse_audio.clicked.connect(self.browse_audio)
@@ -259,7 +259,7 @@ class CarouselView(QWidget):
         btn_layout.addWidget(self.btn_cancel)
         
         # Titles and hints
-        label_title = QLabel("Imágenes (Orden de aparición):")
+        label_title = QLabel("ImÃ¡genes (Orden de apariciÃ³n):")
         label_hint = QLabel("<i>Formato recomendado: 1920x1080 (16:9) para evitar bordes negros.</i>")
         label_hint.setStyleSheet("color: #9e93c1; font-size: 13px; font-weight: normal; margin-bottom: 5px;")
         
@@ -328,7 +328,7 @@ class CarouselView(QWidget):
             self.set_audio_path(audio_file)
 
     def add_images(self):
-        files, _ = QFileDialog.getOpenFileNames(self, "Seleccionar Imágenes", "", "Imágenes (*.png *.jpg *.jpeg)")
+        files, _ = QFileDialog.getOpenFileNames(self, "Seleccionar ImÃ¡genes", "", "ImÃ¡genes (*.png *.jpg *.jpeg)")
         if files:
             self.add_image_items(files)
 
@@ -378,7 +378,7 @@ class CarouselView(QWidget):
         self.btn_play_result.hide()
         
         if not images or not output_file:
-            self.update_log("Error: Faltan imágenes o archivo de salida.")
+            self.update_log("Error: Faltan imÃ¡genes o archivo de salida.")
             return
 
         if os.path.exists(output_file):
@@ -389,7 +389,7 @@ class CarouselView(QWidget):
                 # MB_YESNO = 4, MB_ICONWARNING = 48, MB_DEFBUTTON2 = 256, IDYES = 6
                 ret = ctypes.windll.user32.MessageBoxW(
                     0,
-                    f"El archivo '{os.path.basename(output_file)}' ya existe.\n¿Desea reemplazarlo?",
+                    f"El archivo '{os.path.basename(output_file)}' ya existe.\nÂ¿Desea reemplazarlo?",
                     "Confirmar guardar como",
                     4 | 48 | 256
                 )
@@ -400,7 +400,7 @@ class CarouselView(QWidget):
                 reply = QMessageBox.question(
                     self, 
                     "Confirmar guardar como",
-                    f"El archivo '{os.path.basename(output_file)}' ya existe.\n¿Desea reemplazarlo?",
+                    f"El archivo '{os.path.basename(output_file)}' ya existe.\nÂ¿Desea reemplazarlo?",
                     QMessageBox.Yes | QMessageBox.No, 
                     QMessageBox.No
                 )
@@ -408,12 +408,12 @@ class CarouselView(QWidget):
                     overwrite = True
             
             if not overwrite:
-                self.update_log("Creación cancelada: el archivo de salida ya existe y se decidió no sobrescribir.")
+                self.update_log("CreaciÃ³n cancelada: el archivo de salida ya existe y se decidiÃ³ no sobrescribir.")
                 return
 
         # Optional audio handling
         if not audio_file:
-            self.update_log("Aviso: No se seleccionó audio. El carrusel se creará sin sonido.")
+            self.update_log("Aviso: No se seleccionÃ³ audio. El carrusel se crearÃ¡ sin sonido.")
 
         self.btn_create.setEnabled(False)
         self.btn_cancel.setEnabled(True)
@@ -424,7 +424,7 @@ class CarouselView(QWidget):
         try:
             import tempfile
             self.temp_dir = tempfile.mkdtemp()
-            self.update_log("Estandarizando imágenes a 1920x1080...")
+            self.update_log("Estandarizando imÃ¡genes a 1920x1080...")
             standardized_images = MediaProcessor.prepare_images_for_carousel(images, self.temp_dir)
             
             if not standardized_images:
@@ -432,7 +432,7 @@ class CarouselView(QWidget):
                 
             self.concat_file = MediaProcessor.generate_carousel_concat_file(standardized_images, duration, self.temp_dir)
         except Exception as e:
-            self.update_log(f"Error creando lista de imágenes: {e}")
+            self.update_log(f"Error creando lista de imÃ¡genes: {e}")
             self.btn_create.setEnabled(True)
             self.btn_cancel.setEnabled(False)
             self.progress_ring.hide()
@@ -442,7 +442,7 @@ class CarouselView(QWidget):
             command = MediaProcessor.get_carousel_command(self.concat_file, audio_file, output_file)
             self.update_log(f"Iniciando: {' '.join(command)}")
             
-            # Calculamos la duración exacta del carrusel para el anillo de progreso
+            # Calculamos la duraciÃ³n exacta del carrusel para el anillo de progreso
             total_duration_secs = len(images) * duration
             self.worker = FFmpegWorker(command, total_duration=total_duration_secs)
             self.worker.progress.connect(self.update_log)
@@ -450,16 +450,16 @@ class CarouselView(QWidget):
             self.worker.finished.connect(self.creation_finished)
             self.worker.start()
         except ValueError as ve:
-            self.update_log(f"Error de validación: {str(ve)}")
+            self.update_log(f"Error de validaciÃ³n: {str(ve)}")
             self.creation_finished(False, "Proceso abortado por seguridad.")
         except Exception as e:
             self.update_log(f"Error inesperado: {str(e)}")
-            self.creation_finished(False, "Error en la creación del comando.")
+            self.creation_finished(False, "Error en la creaciÃ³n del comando.")
 
     def cancel_creation(self):
         if self.worker and self.worker.isRunning():
             self.btn_cancel.setEnabled(False)
-            self.update_log("\nAbortando proceso a petición del usuario...")
+            self.update_log("\nAbortando proceso a peticiÃ³n del usuario...")
             self.worker.stop()
 
     def update_log(self, text):
@@ -469,10 +469,10 @@ class CarouselView(QWidget):
             return
             
         is_bold = False
-        if any(keyword in stripped for keyword in ["Error", "ERROR", "falló", "inválido", "inexistente", "excede", "cancelado"]):
+        if any(keyword in stripped for keyword in ["Error", "ERROR", "fallÃ³", "invÃ¡lido", "inexistente", "excede", "cancelado"]):
             color = "#c53030" # Dark red
             is_bold = True
-        elif any(keyword in stripped for keyword in ["ÉXITO", "completado exitosamente", "completada con éxito"]):
+        elif any(keyword in stripped for keyword in ["Ã‰XITO", "completado exitosamente", "completada con Ã©xito"]):
             color = "#2e7d32" # Dark green
             is_bold = True
         elif any(keyword in stripped for keyword in ["Iniciando", "Procesando", "Uniendo", "Estandarizando", "Aviso"]):
@@ -493,7 +493,7 @@ class CarouselView(QWidget):
         self.progress_ring.hide()
         self.btn_create.setEnabled(True)
         self.btn_cancel.setEnabled(False)
-        self.update_log(f"\n--- {'ÉXITO' if success else 'ERROR'} ---")
+        self.update_log(f"\n--- {'Ã‰XITO' if success else 'ERROR'} ---")
         self.update_log(message)
         
         if success:
@@ -540,3 +540,4 @@ class CarouselView(QWidget):
                     subprocess.call(['open', output_file] if sys.platform == 'darwin' else ['xdg-open', output_file])
             except Exception as e:
                 self.update_log(f"No se pudo reproducir el archivo: {str(e)}")
+

@@ -56,3 +56,4 @@ class ProgressRing(QWidget):
             text = "..." # Indeterminate
             
         painter.drawText(self.rect(), Qt.AlignCenter, text)
+
