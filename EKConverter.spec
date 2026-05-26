@@ -23,14 +23,10 @@ if os.path.exists(ffmpeg_file):
 
 a = Analysis(
     ['main.py'],
-    pathex=['.'],
+    pathex=[os.path.abspath('.')],
     binaries=[],
     datas=datas,
-    hiddenimports=[
-        'ui', 'ui.main_window', 'ui.converter_view', 'ui.carousel_view', 
-        'ui.drag_drop_list', 'ui.progress_ring',
-        'core', 'core.ffmpeg_processor', 'core.update_checker'
-    ],
+    hiddenimports=[],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
