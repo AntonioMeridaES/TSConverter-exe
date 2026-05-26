@@ -23,7 +23,7 @@ if os.path.exists(ffmpeg_file):
 
 a = Analysis(
     ['main.py'],
-    pathex=[],
+    pathex=['.'],
     binaries=[],
     datas=datas,
     hiddenimports=[
