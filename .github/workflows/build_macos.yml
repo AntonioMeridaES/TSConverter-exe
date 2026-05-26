@@ -53,10 +53,15 @@ jobs:
       run: |
         gh release delete "${{ env.EXE_NAME }}" --yes --cleanup-tag || true
 
+    - name: Zip app bundle
+      run: |
+        cd dist
+        zip -r ${{ env.EXE_NAME }}.zip *.app
+
     - name: Create Release
       uses: softprops/action-gh-release@v2
       with:
-        files: dist/*.app
+        files: dist/*.zip
         tag_name: ${{ env.EXE_NAME }}
         name: ${{ env.EXE_NAME }}
         body_path: CHANGELOG.md
