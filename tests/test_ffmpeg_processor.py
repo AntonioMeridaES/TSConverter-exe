@@ -5,7 +5,7 @@ import sys
 # Ensure the core module can be imported
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from core.ffmpeg_processor import MediaProcessor, FFmpegWorker
+from app_core.ffmpeg_processor import MediaProcessor, FFmpegWorker
 
 def test_validate_file_valid(tmp_path):
     # Create a temporary valid file
@@ -34,7 +34,7 @@ def test_validate_file_nonexistent():
 
 def test_get_convert_command(mocker, tmp_path):
     # Mock validate_file to just return the input path to avoid creating actual files
-    mocker.patch('core.ffmpeg_processor.MediaProcessor.validate_file', return_value="fake_input.mp4")
+    mocker.patch('app_core.ffmpeg_processor.MediaProcessor.validate_file', return_value="fake_input.mp4")
     
     # Mock sys.frozen and os.name for deterministic tests
     mocker.patch('sys.frozen', False, create=True)
@@ -84,7 +84,7 @@ def test_generate_carousel_concat_file(tmp_path):
 def test_get_carousel_command(mocker):
     mocker.patch('sys.frozen', False, create=True)
     mocker.patch('imageio_ffmpeg.get_ffmpeg_exe', return_value="ffmpeg_mock")
-    mocker.patch('core.ffmpeg_processor.MediaProcessor.validate_file', return_value="fake_audio.mp3")
+    mocker.patch('app_core.ffmpeg_processor.MediaProcessor.validate_file', return_value="fake_audio.mp3")
 
     cmd = MediaProcessor.get_carousel_command("concat.txt", "fake_audio.mp3", "out.ts")
     
@@ -101,7 +101,7 @@ def test_get_carousel_command(mocker):
 def test_get_convert_command_with_silent_audio(mocker):
     mocker.patch('sys.frozen', False, create=True)
     mocker.patch('imageio_ffmpeg.get_ffmpeg_exe', return_value="ffmpeg_mock")
-    mocker.patch('core.ffmpeg_processor.MediaProcessor.validate_file', return_value="fake_video.mp4")
+    mocker.patch('app_core.ffmpeg_processor.MediaProcessor.validate_file', return_value="fake_video.mp4")
 
     cmd = MediaProcessor.get_convert_command_with_silent_audio("fake_video.mp4", "out.ts")
     

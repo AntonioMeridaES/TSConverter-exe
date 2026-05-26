@@ -6,12 +6,12 @@ import os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from PyQt5.QtWidgets import QApplication
-from ui.main_window import MainWindow
+from gui_views.main_window import MainWindow
 
 def test_mainwindow_instantiation(qtbot, mocker):
     # Mock any potentially problematic initializations if needed
     # For instance, if main_window uses QSettings or checks for paths, we mock them
-    mocker.patch('ui.main_window.MainWindow.check_for_updates')
+    mocker.patch('gui_views.main_window.MainWindow.check_for_updates')
     
     # Try to instantiate the MainWindow
     try:
@@ -24,7 +24,7 @@ def test_mainwindow_instantiation(qtbot, mocker):
         pytest.fail(f"La ventana principal falló al instanciarse: {str(e)}")
 
 def test_drag_drop_list_widget(qtbot):
-    from ui.drag_drop_list import DragDropListWidget
+    from gui_views.drag_drop_list import DragDropListWidget
     from PyQt5.QtCore import QMimeData, QUrl
     from PyQt5.QtGui import QDragEnterEvent, QDropEvent
     
@@ -35,7 +35,7 @@ def test_drag_drop_list_widget(qtbot):
     assert widget.allowed_extensions == ['.mp4', '.png']
 
 def test_carousel_view_audio_drag_drop(qtbot):
-    from ui.carousel_view import CarouselView
+    from gui_views.carousel_view import CarouselView
     view = CarouselView()
     qtbot.addWidget(view)
     

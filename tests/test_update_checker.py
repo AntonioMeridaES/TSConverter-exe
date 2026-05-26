@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import patch, MagicMock
 import sys
-from core.update_checker import UpdateCheckerThread
+from app_core.update_checker import UpdateCheckerThread
 
 @pytest.fixture
 def checker():
@@ -15,7 +15,7 @@ def test_is_greater(checker):
     assert checker._is_greater("1.0.0", "1.0.0") is False
     assert checker._is_greater("v1.1", "1.0") is True
 
-@patch('core.update_checker.urllib.request.urlopen')
+@patch('app_core.update_checker.urllib.request.urlopen')
 def test_run_update_available(mock_urlopen, checker, qtbot):
     # Mock HTML response
     mock_response = MagicMock()
@@ -36,7 +36,7 @@ def test_run_update_available(mock_urlopen, checker, qtbot):
     assert emitted[0][0] == "2.0.0"
     assert emitted[0][1] == "http://example.com/download/ek_converter_v2.0.0.exe"
 
-@patch('core.update_checker.urllib.request.urlopen')
+@patch('app_core.update_checker.urllib.request.urlopen')
 def test_run_no_update(mock_urlopen, checker, qtbot):
     # Mock HTML response with older version
     mock_response = MagicMock()

@@ -26,7 +26,11 @@ a = Analysis(
     pathex=[os.path.abspath('.')],
     binaries=[],
     datas=datas,
-    hiddenimports=[],
+    hiddenimports=[
+        'gui_views', 'gui_views.main_window', 'gui_views.converter_view', 'gui_views.carousel_view', 
+        'gui_views.drag_drop_list', 'gui_views.progress_ring',
+        'app_core', 'app_core.ffmpeg_processor', 'app_core.update_checker'
+    ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
