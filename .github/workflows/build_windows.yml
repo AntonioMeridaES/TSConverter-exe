@@ -53,18 +53,12 @@ jobs:
         echo "## [${{ env.EXE_NAME }}] - $(date +%Y-%m-%d)" >> CHANGELOG.md
         echo "- Automated build for ${{ env.EXE_NAME }}." >> CHANGELOG.md
 
-    - name: Delete Old Release (if exists)
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: |
-        gh release delete "${{ env.EXE_NAME }}" --yes --cleanup-tag || true
-
     - name: Create Release
       uses: softprops/action-gh-release@v2
       with:
         files: dist/*
-        tag_name: ${{ env.EXE_NAME }}
-        name: ${{ env.EXE_NAME }}
+        tag_name: v2.0.1
+        name: EKConverter v2.0.1
         body_path: CHANGELOG.md
         generate_release_notes: true
 
