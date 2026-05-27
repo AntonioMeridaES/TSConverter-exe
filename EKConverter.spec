@@ -24,6 +24,8 @@ app_name = os.getenv('EXE_NAME', 'EKConverter_v2.1.0')
 # Base collections
 datas = [('icon.png', '.')]
 binaries = []
+
+# Hidden imports
 all_hidden = [
     # PyQt5 core modules
     'PyQt5',
@@ -31,7 +33,7 @@ all_hidden = [
     'PyQt5.QtGui',
     'PyQt5.QtWidgets',
 
-    # gui_views
+    # gui_views package
     'gui_views',
     'gui_views.main_window',
     'gui_views.converter_view',
@@ -40,15 +42,25 @@ all_hidden = [
     'gui_views.icon_helper',
     'gui_views.progress_ring',
 
-    # app_core
+    # app_core package
     'app_core',
     'app_core.ffmpeg_processor',
     'app_core.update_checker',
 ]
 
+# Añadir módulos locales de forma automática también.
+# Esto refuerza que entren todos los .py de gui_views y app_core.
+try:
+    all_hidden += collect_submodules('gui_views')
+except Exception:
+    pass
+
+try:
+    all_hidden += collect_submodules('app_core')
+except Exception:
+    pass
+
 # Force PyQt5 collection.
-# This is important for the Legacy executable, because main.py imports PyQt5
-# directly and the frozen app must include the package, its binaries and data.
 try:
     pyqt5_datas, pyqt5_binaries, pyqt5_hiddenimports = collect_all('PyQt5')
     datas += pyqt5_datas
