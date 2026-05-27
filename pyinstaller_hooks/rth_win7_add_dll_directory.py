@@ -2,14 +2,14 @@
 """
 Runtime hook para mejorar la compatibilidad de la build Legacy con Windows 7.
 
-Problema que corrige:
-En Windows 7, os.add_dll_directory() puede fallar con WinError 127 cuando
-PyInstaller/PyQt5 intentan registrar la carpeta de DLLs de Qt:
+Corrige dos cosas:
 
-    PyQt5\\Qt5\\bin
+1. En Windows 7, os.add_dll_directory() puede fallar con WinError 127 cuando
+   PyInstaller/PyQt5 intentan registrar la carpeta de DLLs de Qt.
 
-Este hook se ejecuta antes de los runtime hooks internos de PyInstaller y
-sustituye os.add_dll_directory() por una versión tolerante para Win7.
+2. Añade sys._MEIPASS al sys.path para que los paquetes locales copiados como
+   datos (gui_views y app_core) sean importables en runtime si PyInstaller 5
+   no los incluye correctamente dentro del PYZ.
 """
 
 import ctypes
@@ -18,6 +18,24 @@ import os
 import sys
 
 
+# ─────────────────────────────────────────────
+# 1) Ensure extracted PyInstaller folder is importable
+# ─────────────────────────────────────────────
+if getattr(sys, "frozen", False):
+    meipass = getattr(sys, "_MEIPASS", None)
+
+    if meipass and meipass not in sys.path:
+        sys.path.insert(0, meipass)
+
+    # Fallback extra: current executable directory
+    exe_dir = os.path.dirname(sys.executable)
+    if exe_dir and exe_dir not in sys.path:
+        sys.path.insert(0, exe_dir)
+
+
+# ─────────────────────────────────────────────
+# 2) Windows 7-safe os.add_dll_directory fallback
+# ─────────────────────────────────────────────
 class _NoopDllDirectoryHandle:
     """
     Objeto compatible con el handle que normalmente devuelve os.add_dll_directory().

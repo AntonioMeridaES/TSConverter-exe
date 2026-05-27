@@ -25,6 +25,16 @@ app_name = os.getenv('EXE_NAME', 'EKConverter_v2.1.0')
 datas = [('icon.png', '.')]
 binaries = []
 
+# Include local source packages also as extracted data.
+# This is a safety fallback for the Legacy build:
+# if PyInstaller 5 does not place a local module inside PYZ correctly,
+# Python can still import it from sys._MEIPASS at runtime.
+if os.path.isdir('gui_views'):
+    datas += Tree('gui_views', prefix='gui_views')
+
+if os.path.isdir('app_core'):
+    datas += Tree('app_core', prefix='app_core')
+
 # Hidden imports
 all_hidden = [
     # PyQt5 core modules
@@ -48,8 +58,7 @@ all_hidden = [
     'app_core.update_checker',
 ]
 
-# Añadir módulos locales de forma automática también.
-# Esto refuerza que entren todos los .py de gui_views y app_core.
+# Add local modules automatically too.
 try:
     all_hidden += collect_submodules('gui_views')
 except Exception:
