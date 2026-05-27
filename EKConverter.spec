@@ -21,51 +21,9 @@ is_win = sys.platform == 'win32'
 # App name can be overridden by environment variable (useful for CI)
 app_name = os.getenv('EXE_NAME', 'EKConverter_v2.1.0')
 
-
-def collect_local_package_as_data(package_dir):
-    """
-    Añade un paquete local como ficheros de datos usando tuplas (src, dest).
-
-    Esto evita usar Tree(), que en algunas combinaciones de PyInstaller/plataforma
-    puede provocar:
-        ValueError: too many values to unpack (expected 2)
-
-    Se usa como fallback para la build Legacy: si PyInstaller no mete algún módulo
-    local dentro del PYZ, Python podrá importarlo desde sys._MEIPASS gracias al
-    runtime hook.
-    """
-    collected = []
-
-    if not os.path.isdir(package_dir):
-        return collected
-
-    for root, dirs, files in os.walk(package_dir):
-        # Evitar cachés y basura de build
-        dirs[:] = [
-            d for d in dirs
-            if d not in ('__pycache__', '.pytest_cache', '.mypy_cache')
-        ]
-
-        for filename in files:
-            if not filename.endswith('.py'):
-                continue
-
-            src_path = os.path.join(root, filename)
-            dest_dir = root.replace('\\', '/')
-
-            collected.append((src_path, dest_dir))
-
-    return collected
-
-
 # Base collections
 datas = [('icon.png', '.')]
 binaries = []
-
-# Include local source packages also as extracted data.
-# Safety fallback for Legacy build.
-datas += collect_local_package_as_data('gui_views')
-datas += collect_local_package_as_data('app_core')
 
 # Hidden imports
 all_hidden = [

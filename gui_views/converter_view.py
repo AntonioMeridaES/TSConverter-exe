@@ -8,6 +8,7 @@ from app_core.ffmpeg_processor import SequenceWorker, MediaProcessor
 from gui_views.progress_ring import ProgressRing
 from gui_views.drag_drop_list import DragDropListWidget
 
+
 class ConverterView(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -303,7 +304,6 @@ class ConverterView(QWidget):
                 item = QListWidgetItem()
                 ext = os.path.splitext(f)[1].lower()
                 is_image = ext in ['.png', '.jpg', '.jpeg', '.bmp']
-                icon = ""
                 
                 duration_str = ""
                 try:
@@ -365,7 +365,7 @@ class ConverterView(QWidget):
         output_file = self.output_edit.text()
         image_duration = self.dur_value
         
-        self.log_text.clear() # Limpiar el log antes de empezar
+        self.log_text.clear()  # Limpiar el log antes de empezar
         self.btn_open_result.hide()
         self.btn_play_result.hide()
         
@@ -388,7 +388,6 @@ class ConverterView(QWidget):
                 if ret == 6:
                     overwrite = True
             else:
-                from PyQt5.QtWidgets import QMessageBox
                 reply = QMessageBox.question(
                     self, 
                     "Confirmar guardar como",
@@ -434,20 +433,25 @@ class ConverterView(QWidget):
             
         is_bold = False
         if any(keyword in stripped for keyword in ["Error", "ERROR", "falló", "inválido", "inexistente", "excede", "cancelado"]):
-            color = "#c53030" # Dark red
+            color = "#c53030"  # Dark red
             is_bold = True
         elif any(keyword in stripped for keyword in ["ÉXITO", "completado exitosamente", "completada con éxito"]):
-            color = "#2e7d32" # Dark green
+            color = "#2e7d32"  # Dark green
             is_bold = True
         elif any(keyword in stripped for keyword in ["Iniciando", "Procesando", "Uniendo", "Estandarizando", "Aviso"]):
-            color = "#c27803" # Dark golden/amber
+            color = "#c27803"  # Dark golden/amber
         else:
-            color = "#333333" # Default text color
+            color = "#333333"  # Default text color
+
+        # Compatible con Python 3.8:
+        # no usamos text.replace("\n", "<br>") dentro del f-string.
+        safe_text = text.replace("\n", "<br>")
             
         if is_bold:
-            formatted_text = f'<b style="color: {color}; font-size: 14px;">{text.replace("\n", "<br>")}</b>'
+            formatted_text = f'<b style="color: {color}; font-size: 14px;">{safe_text}</b>'
         else:
-            formatted_text = f'<span style="color: {color};">{text.replace("\n", "<br>")}</span>'
+            formatted_text = f'<span style="color: {color};">{safe_text}</span>'
+
         self.log_text.append(formatted_text)
         
         # Auto-scroll to bottom
@@ -468,6 +472,7 @@ class ConverterView(QWidget):
     def open_result(self):
         import subprocess
         import sys
+
         output_file = self.output_edit.text()
         if output_file and os.path.exists(output_file):
             try:
@@ -481,6 +486,7 @@ class ConverterView(QWidget):
 
     def play_result(self):
         import sys
+
         output_file = self.output_edit.text()
         if output_file and os.path.exists(output_file):
             try:
@@ -491,4 +497,3 @@ class ConverterView(QWidget):
                     subprocess.call(['open', output_file] if sys.platform == 'darwin' else ['xdg-open', output_file])
             except Exception as e:
                 self.update_log(f"No se pudo reproducir el archivo: {str(e)}")
-
