@@ -79,6 +79,10 @@ jobs:
           if ("${{ matrix.exe-suffix }}" -eq "_Legacy_Win7") {
             Write-Host "Installing legacy Windows 7 dependencies..."
             python -m pip install -r requirements-legacy.txt
+
+            Write-Host "Ensuring critical legacy packages..."
+            python -m pip install "imageio-ffmpeg==0.5.1"
+            python -m pip install "pyinstaller==5.13.2"
           } else {
             Write-Host "Installing modern Windows dependencies..."
             python -m pip install -r requirements.txt pyinstaller
@@ -122,6 +126,15 @@ jobs:
       - name: Build with PyInstaller
         shell: pwsh
         run: |
+          if ("${{ matrix.exe-suffix }}" -eq "_Legacy_Win7") {
+            Write-Host "Ensuring PyInstaller is available for legacy build..."
+            python -m pip install "pyinstaller==5.13.2"
+          } else {
+            Write-Host "Ensuring PyInstaller is available for modern build..."
+            python -m pip install pyinstaller
+          }
+
+          python -m pip show pyinstaller
           python -m PyInstaller --clean EKConverter.spec
 
       - name: Upload exe to Release
