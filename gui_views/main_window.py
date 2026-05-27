@@ -2,7 +2,7 @@ from PyQt5.QtWidgets import (QMainWindow, QWidget, QVBoxLayout,
                              QPushButton, QStackedWidget, QLabel, QHBoxLayout)
 from PyQt5.QtGui import QIcon
 from PyQt5.QtCore import Qt, QSize
-import qtawesome as qta
+from gui_views.icon_helper import qta
 from gui_views.converter_view import ConverterView
 from gui_views.carousel_view import CarouselView
 

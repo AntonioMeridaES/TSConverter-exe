@@ -3,7 +3,7 @@ from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
                              QLineEdit, QPushButton, QFileDialog, QTextEdit, 
                              QListWidget, QSpinBox, QListWidgetItem, QMessageBox)
 from PyQt5.QtCore import Qt, QSize
-import qtawesome as qta
+from gui_views.icon_helper import qta
 from app_core.ffmpeg_processor import SequenceWorker, MediaProcessor
 from gui_views.progress_ring import ProgressRing
 from gui_views.drag_drop_list import DragDropListWidget

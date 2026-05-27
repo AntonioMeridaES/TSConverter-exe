@@ -1,0 +1,7 @@
+# Legacy build requirements (Python 3.8 / Windows 7 compatible)
+# qtawesome is intentionally excluded — icon_helper.py provides QIcon() fallbacks
+PyQt5>=5.15.0
+imageio-ffmpeg
+pytest
+pytest-mock
+pytest-qt
