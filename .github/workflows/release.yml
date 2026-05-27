@@ -81,11 +81,22 @@ jobs:
             python -m pip install -r requirements-legacy.txt
 
             Write-Host "Ensuring critical legacy packages..."
+            python -m pip install "PyQt5==5.15.2" "PyQt5-Qt5==5.15.2" "PyQt5-sip==12.8.1"
             python -m pip install "imageio-ffmpeg==0.5.1"
             python -m pip install "pyinstaller==5.13.2"
+
+            Write-Host "Checking legacy imports after dependency installation..."
+            python -c "import PyQt5; import PyQt5.QtCore; import PyQt5.QtGui; import PyQt5.QtWidgets; print('PyQt5 OK:', PyQt5.__file__)"
+            python -c "import imageio_ffmpeg; print('imageio_ffmpeg OK:', imageio_ffmpeg.__file__)"
+            python -c "import PyInstaller; print('PyInstaller OK:', PyInstaller.__file__)"
           } else {
             Write-Host "Installing modern Windows dependencies..."
             python -m pip install -r requirements.txt pyinstaller
+
+            Write-Host "Checking modern imports after dependency installation..."
+            python -c "import PyQt5; import PyQt5.QtCore; import PyQt5.QtGui; import PyQt5.QtWidgets; print('PyQt5 OK:', PyQt5.__file__)"
+            python -c "import imageio_ffmpeg; print('imageio_ffmpeg OK:', imageio_ffmpeg.__file__)"
+            python -c "import PyInstaller; print('PyInstaller OK:', PyInstaller.__file__)"
           }
 
           python -m pip list
@@ -127,15 +138,42 @@ jobs:
         shell: pwsh
         run: |
           if ("${{ matrix.exe-suffix }}" -eq "_Legacy_Win7") {
-            Write-Host "Ensuring PyInstaller is available for legacy build..."
+            Write-Host "Ensuring PyInstaller and PyQt5 are available for legacy build..."
             python -m pip install "pyinstaller==5.13.2"
+            python -m pip install "PyQt5==5.15.2" "PyQt5-Qt5==5.15.2" "PyQt5-sip==12.8.1"
+
+            Write-Host "Checking PyQt5 import before PyInstaller..."
+            python -c "import PyQt5; import PyQt5.QtCore; import PyQt5.QtGui; import PyQt5.QtWidgets; print('PyQt5 OK before build:', PyQt5.__file__)"
           } else {
             Write-Host "Ensuring PyInstaller is available for modern build..."
             python -m pip install pyinstaller
           }
 
           python -m pip show pyinstaller
+          python -m pip show PyQt5
           python -m PyInstaller --clean EKConverter.spec
+
+      - name: Verify generated Windows artifact
+        shell: pwsh
+        run: |
+          $ARTIFACT = "dist/${{ env.EXE_NAME }}.exe"
+
+          if (-not (Test-Path "$ARTIFACT")) {
+            throw "Expected artifact not found: $ARTIFACT"
+          }
+
+          $ITEM = Get-Item "$ARTIFACT"
+          $HASH = Get-FileHash "$ARTIFACT" -Algorithm SHA256
+
+          Write-Host "Generated Windows artifact:"
+          Write-Host "Name: $($ITEM.Name)"
+          Write-Host "Full path: $($ITEM.FullName)"
+          Write-Host "Size bytes: $($ITEM.Length)"
+          Write-Host "Size MB: $([math]::Round($ITEM.Length / 1MB, 2))"
+          Write-Host "SHA256: $($HASH.Hash)"
+
+          Write-Host "Files in dist:"
+          Get-ChildItem dist | Format-Table Name, Length
 
       - name: Upload exe to Release
         uses: softprops/action-gh-release@v2
