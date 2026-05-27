@@ -20,33 +20,46 @@ app_name = os.getenv('EXE_NAME', 'EKConverter_v2.1.0')
 # Base assets
 datas = [('icon.png', '.')]
 
-# Bundle qtawesome fonts and icon data files.
-# Required for all builds: qtawesome uses dynamic resource loading
-# (fonts, icon maps) that PyInstaller cannot auto-detect.
-datas += collect_data_files('qtawesome')
+# Bundle qtawesome fonts and icon data files only if qtawesome is installed.
+# Modern build has qtawesome. Legacy build intentionally excludes qtawesome.
+try:
+    datas += collect_data_files('qtawesome')
+except Exception:
+    pass
 
 # Add ffmpeg (detect name based on platform)
 ffmpeg_file = 'ffmpeg.exe' if is_win else 'ffmpeg'
 if os.path.exists(ffmpeg_file):
     datas.append((ffmpeg_file, '.'))
 
-# Hidden imports — local packages (gui_views, app_core) are NOT installed
-# via pip, so collect_submodules() silently returns [] for them in Python 3.8
-# CI environments. We list every module explicitly to guarantee they are bundled.
-# collect_submodules() is only used for qtawesome (a real installed package).
+# Runtime hooks
+runtime_hooks_list = []
+if is_win:
+    runtime_hooks_list.append('pyinstaller_hooks/rth_win7_add_dll_directory.py')
+
+# Hidden imports
 all_hidden = [
-    # ── gui_views (all views and helpers) ──────────────────────────────────
+    # gui_views
     'gui_views',
     'gui_views.main_window',
     'gui_views.converter_view',
     'gui_views.carousel_view',
     'gui_views.drag_drop_list',
+    'gui_views.icon_helper',
     'gui_views.progress_ring',
-    # ── app_core (business logic) ───────────────────────────────────────────
+
+    # app_core
     'app_core',
     'app_core.ffmpeg_processor',
     'app_core.update_checker',
-] + collect_submodules('qtawesome')
+]
+
+# Add qtawesome submodules only if qtawesome is installed.
+# In Legacy, icon_helper.py falls back to empty QIcon(), so qtawesome is optional.
+try:
+    all_hidden += collect_submodules('qtawesome')
+except Exception:
+    pass
 
 a = Analysis(
     ['main.py'],
@@ -56,11 +69,11 @@ a = Analysis(
     hiddenimports=all_hidden,
     hookspath=[],
     hooksconfig={},
-    runtime_hooks=[],
+    runtime_hooks=runtime_hooks_list,
     excludes=[],
     noarchive=False,
-    optimize=0,
 )
+
 pyz = PYZ(a.pure)
 
 exe = EXE(
@@ -90,7 +103,7 @@ if is_mac:
     app = BUNDLE(
         exe,
         name=f'{app_name}.app',
-        icon='icon.png', # PyInstaller on Mac converts PNG/ICO to ICNS
+        icon='icon.png',
         bundle_identifier='com.antoniomerida.ekconverter',
         info_plist={
             'NSHighResolutionCapable': 'True',

@@ -72,9 +72,19 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install dependencies
+        shell: pwsh
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt pyinstaller
+
+          if ("${{ matrix.exe-suffix }}" -eq "_Legacy_Win7") {
+            Write-Host "Installing legacy Windows 7 dependencies..."
+            python -m pip install -r requirements-legacy.txt
+          } else {
+            Write-Host "Installing modern Windows dependencies..."
+            python -m pip install -r requirements.txt pyinstaller
+          }
+
+          python -m pip list
 
       - name: Get FFmpeg from imageio-ffmpeg
         shell: pwsh
