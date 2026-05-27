@@ -1,14 +1,12 @@
 # -*- mode: python ; coding: utf-8 -*-
-# Build v2.0.2 - Fixed macOS terminal and icon
+# Build v2.1.0
 
 import sys
 import os
 
-# Ensure project root is in sys.path so collect_submodules finds the local modules
 sys.path.insert(0, os.path.abspath('.'))
 
 from PyInstaller.utils.hooks import collect_submodules, collect_data_files
-import re
 
 block_cipher = None
 
@@ -23,8 +21,8 @@ app_name = os.getenv('EXE_NAME', 'EKConverter_v2.1.0')
 datas = [('icon.png', '.')]
 
 # Bundle qtawesome fonts and icon data files.
-# Without this, the app silently fails to open on Python 3.8 Legacy builds
-# because qtawesome uses dynamic resource loading that PyInstaller can't detect.
+# Required for all builds: qtawesome uses dynamic resource loading
+# (fonts, icon maps) that PyInstaller cannot auto-detect.
 datas += collect_data_files('qtawesome')
 
 # Add ffmpeg (detect name based on platform)
@@ -32,12 +30,23 @@ ffmpeg_file = 'ffmpeg.exe' if is_win else 'ffmpeg'
 if os.path.exists(ffmpeg_file):
     datas.append((ffmpeg_file, '.'))
 
-# Dynamically collect ALL submodules (robust for Python 3.8 legacy builds)
-all_hidden = (
-    collect_submodules('gui_views') +
-    collect_submodules('app_core') +
-    collect_submodules('qtawesome')
-)
+# Hidden imports — local packages (gui_views, app_core) are NOT installed
+# via pip, so collect_submodules() silently returns [] for them in Python 3.8
+# CI environments. We list every module explicitly to guarantee they are bundled.
+# collect_submodules() is only used for qtawesome (a real installed package).
+all_hidden = [
+    # ── gui_views (all views and helpers) ──────────────────────────────────
+    'gui_views',
+    'gui_views.main_window',
+    'gui_views.converter_view',
+    'gui_views.carousel_view',
+    'gui_views.drag_drop_list',
+    'gui_views.progress_ring',
+    # ── app_core (business logic) ───────────────────────────────────────────
+    'app_core',
+    'app_core.ffmpeg_processor',
+    'app_core.update_checker',
+] + collect_submodules('qtawesome')
 
 a = Analysis(
     ['main.py'],
