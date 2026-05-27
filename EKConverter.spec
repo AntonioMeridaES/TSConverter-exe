@@ -8,6 +8,7 @@ import os
 sys.path.insert(0, os.path.abspath('.'))
 
 from PyInstaller.utils.hooks import collect_submodules, collect_data_files
+import re
 
 block_cipher = None
 
@@ -16,10 +17,15 @@ is_mac = sys.platform == 'darwin'
 is_win = sys.platform == 'win32'
 
 # App name can be overridden by environment variable (useful for CI)
-app_name = os.getenv('EXE_NAME', 'EKConverter_v2.0.1')
+app_name = os.getenv('EXE_NAME', 'EKConverter_v2.1.0')
 
 # Base assets
 datas = [('icon.png', '.')]
+
+# Bundle qtawesome fonts and icon data files.
+# Without this, the app silently fails to open on Python 3.8 Legacy builds
+# because qtawesome uses dynamic resource loading that PyInstaller can't detect.
+datas += collect_data_files('qtawesome')
 
 # Add ffmpeg (detect name based on platform)
 ffmpeg_file = 'ffmpeg.exe' if is_win else 'ffmpeg'
@@ -27,7 +33,11 @@ if os.path.exists(ffmpeg_file):
     datas.append((ffmpeg_file, '.'))
 
 # Dynamically collect ALL submodules (robust for Python 3.8 legacy builds)
-all_hidden = collect_submodules('gui_views') + collect_submodules('app_core')
+all_hidden = (
+    collect_submodules('gui_views') +
+    collect_submodules('app_core') +
+    collect_submodules('qtawesome')
+)
 
 a = Analysis(
     ['main.py'],
