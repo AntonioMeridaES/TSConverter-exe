@@ -89,8 +89,26 @@ jobs:
       - name: Get FFmpeg from imageio-ffmpeg
         shell: pwsh
         run: |
+          if ("${{ matrix.exe-suffix }}" -eq "_Legacy_Win7") {
+            Write-Host "Ensuring imageio-ffmpeg is available for legacy build..."
+            python -m pip install "imageio-ffmpeg==0.5.1"
+          } else {
+            Write-Host "Ensuring imageio-ffmpeg is available for modern build..."
+            python -m pip install imageio-ffmpeg
+          }
+
           $FFMPEG_EXE = python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
+
+          if (-not $FFMPEG_EXE) {
+            throw "imageio_ffmpeg did not return an FFmpeg executable path."
+          }
+
+          if (-not (Test-Path "$FFMPEG_EXE")) {
+            throw "FFmpeg executable not found at path: $FFMPEG_EXE"
+          }
+
           Copy-Item "$FFMPEG_EXE" "ffmpeg.exe"
+          Write-Host "FFmpeg copied from: $FFMPEG_EXE"
 
       - name: Set App Name
         shell: pwsh
