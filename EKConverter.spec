@@ -39,6 +39,12 @@ if is_win:
 
 # Hidden imports
 all_hidden = [
+    # PyQt5 core modules — forced for Legacy build
+    'PyQt5',
+    'PyQt5.QtCore',
+    'PyQt5.QtGui',
+    'PyQt5.QtWidgets',
+
     # gui_views
     'gui_views',
     'gui_views.main_window',
@@ -53,6 +59,13 @@ all_hidden = [
     'app_core.ffmpeg_processor',
     'app_core.update_checker',
 ]
+
+# Force PyQt5 submodules into the bundle.
+# This prevents "No module named PyQt5" in the Legacy executable.
+try:
+    all_hidden += collect_submodules('PyQt5')
+except Exception:
+    pass
 
 # Add qtawesome submodules only if qtawesome is installed.
 # In Legacy, icon_helper.py falls back to empty QIcon(), so qtawesome is optional.
