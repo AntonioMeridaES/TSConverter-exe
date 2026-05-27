@@ -6,7 +6,11 @@ import os
 
 sys.path.insert(0, os.path.abspath('.'))
 
-from PyInstaller.utils.hooks import collect_submodules, collect_data_files
+from PyInstaller.utils.hooks import (
+    collect_all,
+    collect_submodules,
+    collect_data_files,
+)
 
 block_cipher = None
 
@@ -17,29 +21,11 @@ is_win = sys.platform == 'win32'
 # App name can be overridden by environment variable (useful for CI)
 app_name = os.getenv('EXE_NAME', 'EKConverter_v2.1.0')
 
-# Base assets
+# Base collections
 datas = [('icon.png', '.')]
-
-# Bundle qtawesome fonts and icon data files only if qtawesome is installed.
-# Modern build has qtawesome. Legacy build intentionally excludes qtawesome.
-try:
-    datas += collect_data_files('qtawesome')
-except Exception:
-    pass
-
-# Add ffmpeg (detect name based on platform)
-ffmpeg_file = 'ffmpeg.exe' if is_win else 'ffmpeg'
-if os.path.exists(ffmpeg_file):
-    datas.append((ffmpeg_file, '.'))
-
-# Runtime hooks
-runtime_hooks_list = []
-if is_win:
-    runtime_hooks_list.append('pyinstaller_hooks/rth_win7_add_dll_directory.py')
-
-# Hidden imports
+binaries = []
 all_hidden = [
-    # PyQt5 core modules — forced for Legacy build
+    # PyQt5 core modules
     'PyQt5',
     'PyQt5.QtCore',
     'PyQt5.QtGui',
@@ -60,24 +46,40 @@ all_hidden = [
     'app_core.update_checker',
 ]
 
-# Force PyQt5 submodules into the bundle.
-# This prevents "No module named PyQt5" in the Legacy executable.
+# Force PyQt5 collection.
+# This is important for the Legacy executable, because main.py imports PyQt5
+# directly and the frozen app must include the package, its binaries and data.
 try:
-    all_hidden += collect_submodules('PyQt5')
+    pyqt5_datas, pyqt5_binaries, pyqt5_hiddenimports = collect_all('PyQt5')
+    datas += pyqt5_datas
+    binaries += pyqt5_binaries
+    all_hidden += pyqt5_hiddenimports
 except Exception:
     pass
 
-# Add qtawesome submodules only if qtawesome is installed.
-# In Legacy, icon_helper.py falls back to empty QIcon(), so qtawesome is optional.
+# Bundle qtawesome only if installed.
+# Modern build has qtawesome.
+# Legacy build intentionally excludes qtawesome; icon_helper.py provides fallback QIcon().
 try:
+    datas += collect_data_files('qtawesome')
     all_hidden += collect_submodules('qtawesome')
 except Exception:
     pass
 
+# Add ffmpeg generated/copied by the workflow
+ffmpeg_file = 'ffmpeg.exe' if is_win else 'ffmpeg'
+if os.path.exists(ffmpeg_file):
+    datas.append((ffmpeg_file, '.'))
+
+# Runtime hooks
+runtime_hooks_list = []
+if is_win:
+    runtime_hooks_list.append('pyinstaller_hooks/rth_win7_add_dll_directory.py')
+
 a = Analysis(
     ['main.py'],
     pathex=[os.path.abspath('.')],
-    binaries=[],
+    binaries=binaries,
     datas=datas,
     hiddenimports=all_hidden,
     hookspath=[],
