@@ -1,7 +1,8 @@
-# Legacy build requirements (Python 3.8 / Windows 7 compatible)
-# qtawesome is intentionally excluded — icon_helper.py provides QIcon() fallbacks
+# Legacy build requirements (Python 3.8 / Windows 7 SP1 compatible)
+# qtawesome is included to keep the same UI icons as the modern build.
 PyQt5==5.15.2
 PyQt5-Qt5==5.15.2
 PyQt5-sip==12.8.1
 imageio-ffmpeg==0.5.1
 pyinstaller==5.13.2
+qtawesome
