@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [v2.1.0] - 2026-05-22
+## [v2.0.1] - 2026-05-22
 
 ### Added
 - **Comprobación Automática de Actualizaciones**: Al iniciar la aplicación, un hilo en segundo plano (`UpdateCheckerThread`) consulta la página oficial de descargas para detectar nuevas versiones. Si existe una versión superior para la plataforma actual (Win/Mac), se emite una señal con la URL de descarga directa. No bloquea la interfaz ni ralentiza el arranque.

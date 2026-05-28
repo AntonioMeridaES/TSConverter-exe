@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-# Build v2.1.0
+# Build v2.0.1
 
 import sys
 import os
@@ -18,7 +18,7 @@ is_mac = sys.platform == 'darwin'
 is_win = sys.platform == 'win32'
 
 # App name can be overridden by environment variable (useful for CI)
-app_name = os.getenv('EXE_NAME', 'EKConverter_v2.1.0')
+app_name = os.getenv('EXE_NAME', 'EKConverter_v2.0.1')
 
 # Base collections
 datas = [('icon.png', '.')]

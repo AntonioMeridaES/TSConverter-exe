@@ -1,4 +1,4 @@
-# EKConverter v2.1.0 🚀
+# EKConverter v2.0.1 🚀
 
 **EKConverter** es una herramienta profesional de escritorio diseñada para la conversión de medios y generación de secuencias de transporte (.ts) compatibles con moduladores digitales, específicamente optimizada para el modelo **MD HD EASY**.
 
@@ -101,11 +101,11 @@ El proyecto está configurado para compilarse usando PyInstaller a través de su
 
 *   **Windows**:
     ```powershell
-    # Compilar con el nombre por defecto (EKConverter_v2.1.0)
+    # Compilar con el nombre por defecto (EKConverter_v2.0.1)
     python -m PyInstaller --clean EKConverter.spec
     
     # O especificando un nombre personalizado si se desea
-    $env:EXE_NAME="EKConverter_v2.1.0"; python -m PyInstaller --clean EKConverter.spec
+    $env:EXE_NAME="EKConverter_v2.0.1"; python -m PyInstaller --clean EKConverter.spec
     ```
 *   **macOS / Linux**:
     ```bash
