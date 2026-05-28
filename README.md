@@ -26,11 +26,50 @@ La aplicación está configurada para cumplir con los siguientes estándares de 
 - **Audio**: AAC-LC 256kbps
 - **Formato**: MPEG-TS (DVB-compliant)
 
+## 💻 Compatibilidad de Sistema y Requisitos para Windows Legacy
+
+EKConverter se distribuye en varias versiones para cubrir distintos entornos de trabajo:
+
+- **Windows moderno**: recomendado para Windows 10 y Windows 11.
+- **Windows Legacy**: versión específica para equipos antiguos, orientada a **Windows 7 SP1 x64 o superior**.
+- **macOS**: versión empaquetada como aplicación `.app` comprimida en `.zip`.
+
+### Requisitos mínimos para Windows 7 Legacy
+
+Para ejecutar correctamente la versión `EKConverter_Legacy_Win7`, el sistema debe cumplir estos requisitos:
+
+- **Windows 7 Service Pack 1 x64** o superior.
+- Sistema operativo de **64 bits**.
+- **Microsoft Visual C++ Redistributable compatible con Windows 7**, preferiblemente versión 2015-2019 x64 / 14.29.x.
+- **KB2999226** instalada: Universal C Runtime para Windows 7.
+- **KB2670838** recomendada: Platform Update for Windows 7.
+- Reinicio del sistema después de instalar los componentes anteriores.
+
+> La versión Legacy no está pensada para Windows 7 RTM sin Service Pack 1. En sistemas Windows 7 recién instalados desde una imagen base, pueden faltar actualizaciones críticas, certificados raíz o runtimes necesarios para cargar correctamente PyQt5/Qt.
+
+### Nota sobre Visual C++ Redistributable
+
+No deben utilizarse instaladores recientes de Visual C++ Redistributable 2015-2022 que ya solo soportan Windows 10 o superior, como algunas versiones 14.5x. Para Windows 7 debe usarse una versión compatible con este sistema, por ejemplo la rama 14.29.x.
+
+### Resolución mínima recomendada
+
+La interfaz actual está diseñada para escritorio y funciona correctamente en resoluciones habituales:
+
+- **1024 x 768**: resolución mínima trabajable.
+- **1280 x 720 / 1280 x 800**: uso recomendado.
+- **1366 x 768 o superior**: experiencia cómoda.
+- **1920 x 1080**: experiencia óptima.
+
+En resoluciones inferiores, como **800 x 600**, la aplicación puede resultar incómoda porque algunos paneles, listas o zonas de registro necesitan más espacio vertical.
+
+
 ## 🚀 Instalación y Desarrollo
 
 ### Requisitos previos
-- Python 3.12+
-- FFmpeg instalado y configurado en el PATH del sistema (necesario para el procesamiento de vídeo).
+- Python 3.12+ para desarrollo y ejecución local moderna.
+- FFmpeg instalado y configurado en el PATH del sistema durante el desarrollo.
+- Para la versión ejecutable distribuida, FFmpeg se empaqueta junto con la aplicación.
+- Para Windows 7, usar la versión **Legacy** y cumplir los requisitos indicados en el apartado de compatibilidad.
 
 ### Guía rápida para nuevos equipos
 Si descargas este proyecto en un PC nuevo, sigue estos pasos:
@@ -121,6 +160,21 @@ El software ha sido evaluado bajo los estándares del **Common Vulnerability Sco
      - Se emplean políticas de borrado recursivo estricto al finalizar o abortar el proceso.
 
 ---
+
+## 🧭 Futuras Mejoras Previstas
+
+### Interfaz adaptable y soporte para resoluciones pequeñas
+
+Como mejora futura, se plantea optimizar la interfaz para trabajar mejor en ventanas pequeñas o pantallas de baja resolución. La mejora prevista consistiría en:
+
+- Añadir **scroll interno** en las vistas principales.
+- Permitir que la ventana pueda reducirse más sin ocultar contenido.
+- Revisar tamaños mínimos de botones, listas, consola de registro y anillo de progreso.
+- Mantener una experiencia cómoda en resoluciones cercanas a **800 x 600**.
+- Mejorar el comportamiento en tablets Windows o equipos con escalado de pantalla elevado.
+
+Esta mejora no afecta al motor de conversión ni a FFmpeg; sería exclusivamente una evolución de interfaz de usuario.
+
 
 ## 🧠 Principios IPO (Interacción Persona-Ordenador)
 
