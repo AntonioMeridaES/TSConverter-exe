@@ -9,7 +9,6 @@ sys.path.insert(0, os.path.abspath('.'))
 from PyInstaller.utils.hooks import (
     collect_all,
     collect_submodules,
-    collect_data_files,
 )
 
 block_cipher = None
@@ -46,6 +45,10 @@ all_hidden = [
     'app_core',
     'app_core.ffmpeg_processor',
     'app_core.update_checker',
+
+    # Icon stack
+    'qtawesome',
+    'qtpy',
 ]
 
 # Add local modules automatically too.
@@ -68,12 +71,22 @@ try:
 except Exception:
     pass
 
-# Bundle qtawesome only if installed.
-# Modern build has qtawesome.
-# Legacy build intentionally excludes qtawesome; icon_helper.py provides fallback QIcon().
+# Bundle qtawesome and qtpy if installed.
+# Modern and Legacy builds use qtawesome for vector icons.
+# If qtawesome is not available, gui_views/icon_helper.py still falls back to empty QIcon().
 try:
-    datas += collect_data_files('qtawesome')
-    all_hidden += collect_submodules('qtawesome')
+    qtawesome_datas, qtawesome_binaries, qtawesome_hiddenimports = collect_all('qtawesome')
+    datas += qtawesome_datas
+    binaries += qtawesome_binaries
+    all_hidden += qtawesome_hiddenimports
+except Exception:
+    pass
+
+try:
+    qtpy_datas, qtpy_binaries, qtpy_hiddenimports = collect_all('qtpy')
+    datas += qtpy_datas
+    binaries += qtpy_binaries
+    all_hidden += qtpy_hiddenimports
 except Exception:
     pass
 
