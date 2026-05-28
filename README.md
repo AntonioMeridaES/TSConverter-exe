@@ -13,7 +13,7 @@
 *   **Advertencia de Sobrescritura Nativa de Windows**: Al presionar el botón de generación, si el archivo de salida ya existe físicamente en el disco, se lanzará una ventana clásica y nativa de alerta del sistema de Windows (`MessageBoxW`) preguntando si se desea reemplazar.
 *   **Acceso Directo Post-Procesamiento**: Al finalizar con éxito, se activan y muestran los botones de `📁 Abrir Ruta del Archivo` y `▶️ Reproducir` unificados con los colores primarios del tema.
 *   **Interfaz Moderna**: UI intuitiva desarrollada en PyQt5 con soporte nativo para pantallas de alta resolución (HiDPI/4K), botones circulares (`+` y `−`) perfectamente centrados mediante alineación por layouts.
-*   **Iconografía Vectorial con QtAwesome**: Todos los iconos de la interfaz utilizan la librería [`qtawesome`](https://github.com/spyder-ide/qtawesome), que proporciona acceso a la colección [Material Design Icons (MDI)](https://pictogrammers.com/library/mdi/) como fuentes vectoriales escalables. Esto reemplaza el uso de emojis Unicode, garantizando una representación visual consistente, nítida y alineada en cualquier sistema operativo y resolución de pantalla.
+*   **Iconografía Vectorial con QtAwesome**: En las versiones modernas, los iconos de la interfaz utilizan la librería [`qtawesome`](https://github.com/spyder-ide/qtawesome), que proporciona acceso a la colección [Material Design Icons (MDI)](https://pictogrammers.com/library/mdi/) como fuentes vectoriales escalables. En la versión Legacy para Windows 7 pueden mostrarse iconos de compatibilidad ligeramente diferentes, priorizando la estabilidad en sistemas antiguos.
 *   **Comprobación Automática de Actualizaciones**: Al iniciar la aplicación, se consulta en segundo plano (sin bloquear la interfaz) la página oficial de descargas para detectar si existe una versión más reciente. Si se encuentra una actualización, se muestra una notificación no intrusiva con un enlace directo de descarga.
 *   **Procesamiento Robusto**: Motor basado en FFmpeg para una conversión rápida y fiable.
 
@@ -50,6 +50,12 @@ Para ejecutar correctamente la versión `EKConverter_Legacy_Win7`, el sistema de
 ### Nota sobre Visual C++ Redistributable
 
 No deben utilizarse instaladores recientes de Visual C++ Redistributable 2015-2022 que ya solo soportan Windows 10 o superior, como algunas versiones 14.5x. Para Windows 7 debe usarse una versión compatible con este sistema, por ejemplo la rama 14.29.x.
+
+### Nota sobre iconografía en Windows Legacy
+
+En la versión Legacy para Windows 7, algunos iconos pueden mostrarse con una apariencia ligeramente diferente respecto a la versión moderna. Esta diferencia es intencionada y responde a criterios de estabilidad: Windows 7 es un entorno antiguo y con limitaciones en la carga de ciertas fuentes o recursos gráficos modernos.
+
+Esta diferencia es únicamente visual. No afecta a las funciones principales de la aplicación, al motor de conversión, a FFmpeg ni al comportamiento de los botones. La versión moderna mantiene la iconografía vectorial completa mediante QtAwesome, mientras que la versión Legacy prioriza la compatibilidad y estabilidad en Windows 7 SP1.
 
 ### Resolución mínima recomendada
 
@@ -192,7 +198,7 @@ La interfaz de EKConverter ha sido diseñada siguiendo los principios clásicos 
 > *El lenguaje y los iconos deben corresponderse con el mundo del usuario.*
 
 - Terminología familiar: "Convertir", "Reproducir", "Abrir Ruta del Archivo", "Carrusel", etc. en lugar de tecnicismos internos.
-- **Iconos vectoriales Material Design** vía `qtawesome` (colección MDI): `mdi.movie-open-play` para vídeo, `mdi.image` para imágenes, `mdi.folder-search` para buscar archivo, `mdi.folder-open` para abrir carpeta, `mdi.play` para reproducir, `mdi.home` para inicio, etc. A diferencia de los emojis Unicode, estos iconos se renderizan como fuentes vectoriales con color y tamaño controlados, garantizando apariencia uniforme en Windows, macOS y Linux.
+- **Iconos vectoriales Material Design** vía `qtawesome` en las versiones modernas (colección MDI): `mdi.movie-open-play` para vídeo, `mdi.image` para imágenes, `mdi.folder-search` para buscar archivo, `mdi.folder-open` para abrir carpeta, `mdi.play` para reproducir, `mdi.home` para inicio, etc. En Windows Legacy pueden mostrarse iconos de compatibilidad ligeramente simplificados, manteniendo siempre la identificación visual de cada acción.
 - Confirmación de sobrescritura con la ventana nativa de Windows, igual que hacen el Explorador de Archivos y otras herramientas del SO.
 
 ### 3. 🛡️ Control y Libertad del Usuario
