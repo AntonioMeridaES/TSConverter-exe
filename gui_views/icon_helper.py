@@ -2,11 +2,12 @@
 icon_helper.py — Unified icon interface for all views.
 
 - Modern build: uses qtawesome when available.
-- Legacy build: uses qtawesome if it works; otherwise draws simple fallback icons
-  with QPainter so buttons are never left blank.
+- Legacy build: tries qtawesome first, including alternative icon names.
+- If qtawesome cannot load its fonts/resources correctly, it falls back to
+  simple QPainter icons so buttons are never left blank.
 
-This keeps the UI usable even if qtawesome fonts/resources are not bundled or
-cannot be loaded correctly on legacy Windows environments.
+This file is intentionally defensive because legacy Windows environments can
+load PyQt5 correctly while failing to load third-party icon fonts.
 """
 
 try:
@@ -16,6 +17,94 @@ except Exception:
 
 from PyQt5.QtCore import QPoint, QRectF, Qt
 from PyQt5.QtGui import QBrush, QColor, QIcon, QPainter, QPen, QPixmap, QPolygon
+
+
+# Alternative QtAwesome icon names.
+# First item is always the original name requested by the view.
+# The rest are fallbacks using FontAwesome sets that may work better in Legacy.
+_QTA_ALIASES = {
+    "mdi.home": [
+        "mdi.home",
+        "fa.home",
+        "fa5s.home",
+    ],
+    "mdi.plus": [
+        "mdi.plus",
+        "fa.plus",
+        "fa5s.plus",
+    ],
+    "mdi.minus": [
+        "mdi.minus",
+        "fa.minus",
+        "fa5s.minus",
+    ],
+    "mdi.close": [
+        "mdi.close",
+        "fa.close",
+        "fa.times",
+        "fa5s.times",
+    ],
+    "mdi.chevron-up": [
+        "mdi.chevron-up",
+        "fa.chevron-up",
+        "fa5s.chevron-up",
+    ],
+    "mdi.chevron-down": [
+        "mdi.chevron-down",
+        "fa.chevron-down",
+        "fa5s.chevron-down",
+    ],
+    "mdi.delete": [
+        "mdi.delete",
+        "fa.trash",
+        "fa5s.trash",
+        "fa.trash-o",
+    ],
+    "mdi.folder-search": [
+        "mdi.folder-search",
+        "fa.search",
+        "fa5s.search",
+        "fa.folder-open",
+        "fa5s.folder-open",
+    ],
+    "mdi.folder-open": [
+        "mdi.folder-open",
+        "fa.folder-open",
+        "fa5s.folder-open",
+        "fa.folder",
+        "fa5s.folder",
+    ],
+    "mdi.play": [
+        "mdi.play",
+        "fa.play",
+        "fa5s.play",
+    ],
+    "mdi.movie-open-play": [
+        "mdi.movie-open-play",
+        "fa.film",
+        "fa5s.film",
+        "fa.play-circle",
+        "fa5s.play-circle",
+    ],
+    "mdi.view-carousel": [
+        "mdi.view-carousel",
+        "fa.clone",
+        "fa5s.clone",
+        "fa.images",
+        "fa5s.images",
+    ],
+    "mdi.image": [
+        "mdi.image",
+        "fa.image",
+        "fa5s.image",
+        "fa.picture-o",
+    ],
+    "mdi.movie": [
+        "mdi.movie",
+        "fa.film",
+        "fa5s.film",
+    ],
+}
 
 
 def _color_from_kwargs(kwargs):
@@ -96,19 +185,6 @@ def _draw_home(painter, color):
     painter.drawLine(13, 20, 13, 16)
 
 
-def _draw_folder(painter, color, search=False):
-    pen = QPen(color, 2)
-    pen.setJoinStyle(Qt.RoundJoin)
-    painter.setPen(pen)
-    painter.setBrush(Qt.NoBrush)
-
-    painter.drawPath(_folder_path())
-
-    if search:
-        painter.drawEllipse(QRectF(13, 13, 5, 5))
-        painter.drawLine(17, 17, 20, 20)
-
-
 def _folder_path():
     from PyQt5.QtGui import QPainterPath
 
@@ -121,6 +197,19 @@ def _folder_path():
     path.lineTo(4, 19)
     path.closeSubpath()
     return path
+
+
+def _draw_folder(painter, color, search=False):
+    pen = QPen(color, 2)
+    pen.setJoinStyle(Qt.RoundJoin)
+    painter.setPen(pen)
+    painter.setBrush(Qt.NoBrush)
+
+    painter.drawPath(_folder_path())
+
+    if search:
+        painter.drawEllipse(QRectF(13, 13, 5, 5))
+        painter.drawLine(17, 17, 20, 20)
 
 
 def _draw_delete(painter, color):
@@ -187,34 +276,33 @@ def _fallback_icon(name, **kwargs):
     painter.setRenderHint(QPainter.Antialiasing)
 
     try:
-        if name in ("mdi.plus", "fa.plus"):
+        if name in ("mdi.plus", "fa.plus", "fa5s.plus"):
             _draw_plus(painter, color)
-        elif name in ("mdi.minus", "fa.minus"):
+        elif name in ("mdi.minus", "fa.minus", "fa5s.minus"):
             _draw_minus(painter, color)
-        elif name in ("mdi.close", "fa.close", "fa.times"):
+        elif name in ("mdi.close", "fa.close", "fa.times", "fa5s.times"):
             _draw_close(painter, color)
-        elif name in ("mdi.chevron-up", "fa.chevron-up"):
+        elif name in ("mdi.chevron-up", "fa.chevron-up", "fa5s.chevron-up"):
             _draw_chevron_up(painter, color)
-        elif name in ("mdi.chevron-down", "fa.chevron-down"):
+        elif name in ("mdi.chevron-down", "fa.chevron-down", "fa5s.chevron-down"):
             _draw_chevron_down(painter, color)
-        elif name in ("mdi.play", "fa.play"):
+        elif name in ("mdi.play", "fa.play", "fa5s.play"):
             _draw_play(painter, color)
-        elif name in ("mdi.home", "fa.home"):
+        elif name in ("mdi.home", "fa.home", "fa5s.home"):
             _draw_home(painter, color)
-        elif name in ("mdi.folder-open", "fa.folder-open"):
+        elif name in ("mdi.folder-open", "fa.folder-open", "fa5s.folder-open", "fa.folder", "fa5s.folder"):
             _draw_folder(painter, color, search=False)
-        elif name in ("mdi.folder-search", "fa.search"):
+        elif name in ("mdi.folder-search", "fa.search", "fa5s.search"):
             _draw_folder(painter, color, search=True)
-        elif name in ("mdi.delete", "fa.trash"):
+        elif name in ("mdi.delete", "fa.trash", "fa5s.trash", "fa.trash-o"):
             _draw_delete(painter, color)
-        elif name in ("mdi.image", "fa.image"):
+        elif name in ("mdi.image", "fa.image", "fa5s.image", "fa.picture-o"):
             _draw_image(painter, color)
-        elif name in ("mdi.movie", "mdi.movie-open-play", "fa.film"):
+        elif name in ("mdi.movie", "mdi.movie-open-play", "fa.film", "fa5s.film", "fa.play-circle", "fa5s.play-circle"):
             _draw_movie(painter, color)
-        elif name in ("mdi.view-carousel",):
+        elif name in ("mdi.view-carousel", "fa.clone", "fa5s.clone", "fa.images", "fa5s.images"):
             _draw_carousel(painter, color)
         else:
-            # Fallback genérico: círculo pequeño para evitar iconos vacíos.
             painter.setPen(Qt.NoPen)
             painter.setBrush(QBrush(color))
             painter.drawEllipse(QRectF(9, 9, 6, 6))
@@ -228,19 +316,24 @@ class _QtaCompat:
     """
     Wrapper compatible con la interfaz qtawesome.icon(...).
 
-    Si qtawesome está disponible y devuelve un icono válido, se usa.
-    Si falla, se usa un icono dibujado localmente.
+    Orden:
+    1. Prueba el icono original solicitado.
+    2. Prueba alias alternativos de QtAwesome/FontAwesome.
+    3. Si todo falla, dibuja un icono local básico.
     """
 
     @staticmethod
     def icon(name, **kwargs):
+        names_to_try = _QTA_ALIASES.get(name, [name])
+
         if _qta_real is not None:
-            try:
-                real_icon = _qta_real.icon(name, **kwargs)
-                if real_icon is not None and not real_icon.isNull():
-                    return real_icon
-            except Exception:
-                pass
+            for icon_name in names_to_try:
+                try:
+                    real_icon = _qta_real.icon(icon_name, **kwargs)
+                    if real_icon is not None and not real_icon.isNull():
+                        return real_icon
+                except Exception:
+                    continue
 
         return _fallback_icon(name, **kwargs)
 
