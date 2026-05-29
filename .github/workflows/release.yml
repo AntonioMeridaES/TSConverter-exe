@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - version2.0.1
   workflow_dispatch:
 
 jobs:
