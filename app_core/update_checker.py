@@ -21,7 +21,12 @@ class UpdateCheckerThread(QThread):
                 headers={'User-Agent': 'Mozilla/5.0'}
             )
 
-            with urllib.request.urlopen(req, timeout=5) as response:
+            import ssl
+            ctx = ssl.create_default_context()
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+
+            with urllib.request.urlopen(req, timeout=5, context=ctx) as response:
                 html = response.read().decode('utf-8', errors='ignore')
 
             os_tag = self._get_platform_tag()

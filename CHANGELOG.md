@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 - **Test `test_carousel_view_audio_drag_drop`**: Corregidas las aserciones que esperaban prefijos emoji en el texto de los items (ej. `🖼️  img1.png`) cuando la implementación real usa iconos Qt vectoriales y texto plano (`img1.png`).
+- **Comprobación de Actualizaciones en macOS**: Resuelto un problema crítico donde la aplicación fallaba silenciosamente al comprobar nuevas versiones en macOS debido a la falta de certificados SSL predeterminados en Python (`CERTIFICATE_VERIFY_FAILED`). Se ha implementado un contexto SSL no verificado para la descarga del HTML de comprobación.
 
 ---
 

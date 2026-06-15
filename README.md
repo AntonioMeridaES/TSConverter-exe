@@ -14,7 +14,7 @@
 *   **Acceso Directo Post-Procesamiento**: Al finalizar con éxito, se activan y muestran los botones de `📁 Abrir Ruta del Archivo` y `▶️ Reproducir` unificados con los colores primarios del tema.
 *   **Interfaz Moderna**: UI intuitiva desarrollada en PyQt5 con soporte nativo para pantallas de alta resolución (HiDPI/4K), botones circulares (`+` y `−`) perfectamente centrados mediante alineación por layouts.
 *   **Iconografía Vectorial con QtAwesome**: En las versiones modernas, los iconos de la interfaz utilizan la librería [`qtawesome`](https://github.com/spyder-ide/qtawesome), que proporciona acceso a la colección [Material Design Icons (MDI)](https://pictogrammers.com/library/mdi/) como fuentes vectoriales escalables. En la versión Legacy para Windows 7 pueden mostrarse iconos de compatibilidad ligeramente diferentes, priorizando la estabilidad en sistemas antiguos.
-*   **Comprobación Automática de Actualizaciones**: Al iniciar la aplicación, se consulta en segundo plano (sin bloquear la interfaz) la página oficial de descargas para detectar si existe una versión más reciente. Si se encuentra una actualización, se muestra una notificación no intrusiva con un enlace directo de descarga.
+*   **Comprobación Automática de Actualizaciones**: Al iniciar la aplicación, se consulta en segundo plano (sin bloquear la interfaz) la página oficial de descargas para detectar si existe una versión más reciente. Si se encuentra una actualización, se muestra una notificación no intrusiva con un enlace directo de descarga. (Incluye soporte robusto para conexiones HTTPS sin certificados preinstalados en macOS).
 *   **Procesamiento Robusto**: Motor basado en FFmpeg para una conversión rápida y fiable.
 
 ## 🛠️ Especificaciones Técnicas de Salida
@@ -94,6 +94,9 @@ pip install -r requirements.txt
 ```powershell
 python main.py
 ```
+
+### Nota sobre herramientas Node.js (npx / npm)
+Este es un proyecto **exclusivamente de Python**. No utiliza Node.js, JavaScript ni dependencias de npm. La ejecución de comandos como `npx eslint` o `npx npm audit` **fallará** devolviendo errores de archivos faltantes (ej. *ENOLOCK* o falta de *eslint.config.js*). Todas las dependencias se gestionan con `pip` y los análisis de código deben realizarse con herramientas de Python (como `flake8`, `pylint` o `pytest`).
 
 ## 📦 Compilación de Ejecutables
 
