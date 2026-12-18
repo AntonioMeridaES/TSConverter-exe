@@ -1,4 +1,4 @@
-name: Build & Release
+﻿name: Build & Release
 
 on:
   push:
@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
 
 jobs:
-  # ─────────────────────────────────────────────
+  # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   # 1) Extract version from CHANGELOG.md
-  # ─────────────────────────────────────────────
+  # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   get-version:
     runs-on: ubuntu-latest
     outputs:
@@ -24,10 +24,10 @@ jobs:
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "Detected version: $VERSION"
 
-  # ─────────────────────────────────────────────
+  # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   # 2) Create the GitHub Release (once, before builds)
   #    All build jobs will upload files to this release.
-  # ─────────────────────────────────────────────
+  # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   create-release:
     needs: get-version
     runs-on: ubuntu-latest
@@ -40,15 +40,15 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.get-version.outputs.version }}
-          name: EKConverter ${{ needs.get-version.outputs.version }}
+          name: TSConverter ${{ needs.get-version.outputs.version }}
           body_path: CHANGELOG.md
           draft: false
           prerelease: false
 
-  # ─────────────────────────────────────────────
+  # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   # 3a) Windows builds (Python 3.12 modern + Python 3.8 legacy)
   #     Each job uploads its .exe directly to the release.
-  # ─────────────────────────────────────────────
+  # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   build-windows:
     needs: [get-version, create-release]
     runs-on: windows-latest
@@ -130,7 +130,7 @@ jobs:
         run: |
           $VERSION = "${{ needs.get-version.outputs.version }}"
           $SUFFIX   = "${{ matrix.exe-suffix }}"
-          $EXE_NAME = "EKConverter${SUFFIX}_${VERSION}"
+          $EXE_NAME = "TSConverter${SUFFIX}_${VERSION}"
           echo "EXE_NAME=$EXE_NAME" >> $env:GITHUB_ENV
           echo "Building: $EXE_NAME"
 
@@ -151,7 +151,7 @@ jobs:
 
           python -m pip show pyinstaller
           python -m pip show PyQt5
-          python -m PyInstaller --clean EKConverter.spec
+          python -m PyInstaller --clean TSConverter.spec
 
       - name: Verify generated Windows artifact
         shell: pwsh
@@ -182,10 +182,10 @@ jobs:
           files: dist/${{ env.EXE_NAME }}.exe
           fail_on_unmatched_files: true
 
-  # ─────────────────────────────────────────────
+  # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   # 3b) macOS build (Python 3.12)
   #     Uploads .zip directly to the release.
-  # ─────────────────────────────────────────────
+  # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   build-macos:
     needs: [get-version, create-release]
     runs-on: macos-latest
@@ -214,12 +214,12 @@ jobs:
       - name: Set App Name
         run: |
           VERSION="${{ needs.get-version.outputs.version }}"
-          echo "EXE_NAME=EKConverter_Mac_${VERSION}" >> $GITHUB_ENV
-          echo "Building: EKConverter_Mac_${VERSION}"
+          echo "EXE_NAME=TSConverter_Mac_${VERSION}" >> $GITHUB_ENV
+          echo "Building: TSConverter_Mac_${VERSION}"
 
       - name: Build with PyInstaller
         run: |
-          python -m PyInstaller --clean EKConverter.spec
+          python -m PyInstaller --clean TSConverter.spec
 
       - name: Zip app bundle
         run: |
