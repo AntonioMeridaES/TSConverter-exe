@@ -1,6 +1,6 @@
-# EKConverter v2.0.1 🚀
+# TSConverter v2.0.1
 
-**EKConverter** es una herramienta profesional de escritorio diseñada para la conversión de medios y generación de secuencias de transporte (.ts) compatibles con moduladores digitales, específicamente optimizada para el modelo **MD HD EASY**.
+**TSConverter** es una herramienta de escritorio en Python (PyQt5 + FFmpeg) para la conversión multimedia y generación de flujos de transporte estándar (`.ts` / MPEG-TS) compatibles con entornos de emisión y reproducción profesional.
 
 ## ✨ Características Principales
 
@@ -28,7 +28,7 @@ La aplicación está configurada para cumplir con los siguientes estándares de 
 
 ## 💻 Compatibilidad de Sistema y Requisitos para Windows Legacy
 
-EKConverter se distribuye en varias versiones para cubrir distintos entornos de trabajo:
+TSConverter se distribuye en varias versiones para cubrir distintos entornos de trabajo:
 
 - **Windows moderno**: recomendado para Windows 10 y Windows 11.
 - **Windows Legacy**: versión específica para equipos antiguos, orientada a **Windows 7 SP1 x64 o superior**.
@@ -36,7 +36,7 @@ EKConverter se distribuye en varias versiones para cubrir distintos entornos de 
 
 ### Requisitos mínimos para Windows 7 Legacy
 
-Para ejecutar correctamente la versión `EKConverter_Legacy_Win7`, el sistema debe cumplir estos requisitos:
+Para ejecutar correctamente la versión `TSConverter_Legacy_Win7`, el sistema debe cumplir estos requisitos:
 
 - **Windows 7 Service Pack 1 x64** o superior.
 - Sistema operativo de **64 bits**.

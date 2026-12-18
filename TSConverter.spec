@@ -18,7 +18,7 @@ is_mac = sys.platform == 'darwin'
 is_win = sys.platform == 'win32'
 
 # App name can be overridden by environment variable (useful for CI)
-app_name = os.getenv('EXE_NAME', 'EKConverter_v2.0.1')
+app_name = os.getenv('EXE_NAME', 'TSConverter_v2.0.1')
 
 # Base collections
 datas = [('icon.png', '.')]
@@ -143,7 +143,7 @@ if is_mac:
         exe,
         name=f'{app_name}.app',
         icon='icon.png',
-        bundle_identifier='com.antoniomerida.ekconverter',
+        bundle_identifier='com.antoniomerida.tsconverter',
         info_plist={
             'NSHighResolutionCapable': 'True',
             'LSBackgroundOnly': 'False',

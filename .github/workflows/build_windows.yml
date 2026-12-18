@@ -1,0 +1,72 @@
+name: Build Windows Executables
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.12', '3.8']
+    
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt pyinstaller
+        
+    - name: Get FFmpeg from imageio-ffmpeg
+      shell: pwsh
+      run: |
+        $FFMPEG_EXE = python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
+        echo "FFMPEG_EXE=$FFMPEG_EXE" >> $env:GITHUB_ENV
+        copy "$FFMPEG_EXE" "ffmpeg.exe"
+        
+    - name: Set App Name
+      shell: pwsh
+      run: |
+        if ("${{ matrix.python-version }}" -eq "3.8") {
+          echo "EXE_NAME=TSConverter_Legacy_Win7_v2.0.1" >> $env:GITHUB_ENV
+        } else {
+          echo "EXE_NAME=TSConverter_v2.0.1" >> $env:GITHUB_ENV
+        }
+
+    - name: Build with PyInstaller
+      run: |
+        python -m PyInstaller --clean TSConverter.spec
+
+    - name: Update Changelog
+      run: |
+        echo "## [${{ env.EXE_NAME }}] - $(date +%Y-%m-%d)" >> CHANGELOG.md
+        echo "- Automated build for ${{ env.EXE_NAME }}." >> CHANGELOG.md
+
+    - name: Delete Old Release (if exists)
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        gh release delete "${{ env.EXE_NAME }}" --yes --cleanup-tag || true
+
+    - name: Create Release
+      uses: softprops/action-gh-release@v2
+      with:
+        files: dist/*
+        tag_name: ${{ env.EXE_NAME }}
+        name: ${{ env.EXE_NAME }}
+        body_path: CHANGELOG.md
+        generate_release_notes: true
+
+
+

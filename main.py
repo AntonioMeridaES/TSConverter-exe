@@ -17,7 +17,7 @@ def main():
     if os.name == 'nt':
         try:
             import ctypes
-            myappid = u'mycompany.ekconverter.v2'
+            myappid = u'antoniomerida.tsconverter.v2'
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
         except Exception:
             pass

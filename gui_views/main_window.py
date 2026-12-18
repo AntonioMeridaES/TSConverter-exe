@@ -9,7 +9,7 @@ from gui_views.carousel_view import CarouselView
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("EKConverter v2.0.1")
+        self.setWindowTitle("TSConverter v2.0.1")
         
         # Path resolution for PyInstaller
         import os, sys
@@ -20,14 +20,10 @@ class MainWindow(QMainWindow):
             
         self.resize(900, 700)
         self.init_ui()
-        self.check_for_updates()
 
     def check_for_updates(self):
-        from app_core.update_checker import UpdateCheckerThread
-        # Usamos la URL proporcionada
-        self.update_checker = UpdateCheckerThread("2.0.1", "https://www.ek.plus/sw/ek-converter/")
-        self.update_checker.update_available.connect(self.show_update_message)
-        self.update_checker.start()
+        # Versión genérica sin consulta a servidor externo propietario.
+        return
 
     def show_update_message(self, version, url):
         msg = f'¡Hay una nueva versión disponible ({version})! <a href="{url}" style="color: #d9534f; text-decoration: underline;">Haz clic aquí para descargarla</a>'
@@ -73,7 +69,7 @@ class MainWindow(QMainWindow):
         home_layout.setAlignment(Qt.AlignCenter)
         home_layout.setSpacing(15)
         
-        title = QLabel("EKConverter_v2.0.1")
+        title = QLabel("TSConverter v2.0.1")
         title.setStyleSheet("font-size: 38px; font-weight: bold; color: #463a86; margin-bottom: 5px;")
         title.setAlignment(Qt.AlignCenter)
         

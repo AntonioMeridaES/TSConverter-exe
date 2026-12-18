@@ -61,7 +61,7 @@ class UpdateCheckerThread(QThread):
         - macOS: (Mac)
 
         La Legacy se detecta por el nombre del ejecutable generado:
-        EKConverter_Legacy_Win7_vX.X.X.exe
+        TSConverter_Legacy_Win7_vX.X.X.exe
         """
         if sys.platform == 'darwin':
             return 'Mac'
@@ -114,12 +114,12 @@ class UpdateCheckerThread(QThread):
     def _extract_version_from_text(self, text, os_tag):
         """
         Busca textos como:
-        EK Converter V 2.0.1 (Win)
-        EK Converter V 2.0.1 (Mac)
-        EK Converter V 2.0.1 (Old)
+        TSConverter V 2.0.1 (Win)
+        TSConverter V 2.0.1 (Mac)
+        TSConverter V 2.0.1 (Old)
         """
         pattern = (
-            r'EK\s*Converter\s*[vV]\s*'
+            r'TS\s*Converter\s*[vV]\s*'
             r'([\d\.]+)\s*'
             r'\(' + re.escape(os_tag) + r'\)'
         )
