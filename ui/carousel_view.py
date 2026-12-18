@@ -33,14 +33,14 @@ class CarouselView(QWidget):
         btn_add_img.clicked.connect(self.add_images)
         btn_add_img.setStyleSheet("""
             QPushButton {
-                background-color: #F0EDF5;
+                background-color: #E0F2FE;
                 color: #0E7490;
                 border: 2px solid #CBD5E1;
                 padding: 8px 12px;
                 border-radius: 8px;
             }
             QPushButton:hover {
-                background-color: #e5e0f0;
+                background-color: #BAE6FD;
             }
         """)
         
@@ -49,14 +49,14 @@ class CarouselView(QWidget):
         btn_rm_img.clicked.connect(self.remove_images)
         btn_rm_img.setStyleSheet("""
             QPushButton {
-                background-color: #F0EDF5;
+                background-color: #E0F2FE;
                 color: #0E7490;
                 border: 2px solid #CBD5E1;
                 padding: 8px 12px;
                 border-radius: 8px;
             }
             QPushButton:hover {
-                background-color: #e5e0f0;
+                background-color: #BAE6FD;
             }
         """)
         
@@ -80,12 +80,12 @@ class CarouselView(QWidget):
         self.btn_dur_minus.setFixedSize(36, 36)
         self.btn_dur_minus.setStyleSheet("""
             QPushButton {
-                background-color: #F0EDF5;
+                background-color: #E0F2FE;
                 border: 2px solid #CBD5E1;
                 border-radius: 18px;
             }
             QPushButton:hover {
-                background-color: #e5e0f0;
+                background-color: #BAE6FD;
             }
         """)
         self.btn_dur_minus.clicked.connect(self.decrease_duration)
@@ -100,12 +100,12 @@ class CarouselView(QWidget):
         self.btn_dur_plus.setFixedSize(36, 36)
         self.btn_dur_plus.setStyleSheet("""
             QPushButton {
-                background-color: #F0EDF5;
+                background-color: #E0F2FE;
                 border: 2px solid #CBD5E1;
                 border-radius: 18px;
             }
             QPushButton:hover {
-                background-color: #e5e0f0;
+                background-color: #BAE6FD;
             }
         """)
         self.btn_dur_plus.clicked.connect(self.increase_duration)
@@ -125,14 +125,14 @@ class CarouselView(QWidget):
         btn_browse_audio.clicked.connect(self.browse_audio)
         btn_browse_audio.setStyleSheet("""
             QPushButton {
-                background-color: #F0EDF5;
+                background-color: #E0F2FE;
                 color: #0E7490;
                 border: 2px solid #CBD5E1;
                 padding: 8px 16px;
                 border-radius: 8px;
             }
             QPushButton:hover {
-                background-color: #e5e0f0;
+                background-color: #BAE6FD;
             }
         """)
         audio_layout.addWidget(QLabel("Audio:"))
@@ -149,14 +149,14 @@ class CarouselView(QWidget):
         btn_browse_out.clicked.connect(self.browse_output)
         btn_browse_out.setStyleSheet("""
             QPushButton {
-                background-color: #F0EDF5;
+                background-color: #E0F2FE;
                 color: #0E7490;
                 border: 2px solid #CBD5E1;
                 padding: 8px 16px;
                 border-radius: 8px;
             }
             QPushButton:hover {
-                background-color: #e5e0f0;
+                background-color: #BAE6FD;
             }
         """)
         output_layout.addWidget(QLabel("Salida:"))
