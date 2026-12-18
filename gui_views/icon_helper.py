@@ -1,4 +1,4 @@
-"""
+﻿"""
 icon_helper.py — Unified icon interface for all views.
 
 - Modern build: uses qtawesome when available.
@@ -20,14 +20,14 @@ from PyQt5.QtGui import QBrush, QColor, QIcon, QPainter, QPen, QPixmap, QPolygon
 
 
 def _color_from_kwargs(kwargs):
-    color = kwargs.get("color", "#463a86")
+    color = kwargs.get("color", "#0E7490")
     try:
         qcolor = QColor(color)
         if qcolor.isValid():
             return qcolor
     except Exception:
         pass
-    return QColor("#463a86")
+    return QColor("#0E7490")
 
 
 def _draw_plus(painter, color):

@@ -1,254 +1,226 @@
-from PyQt5.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, 
-                             QPushButton, QStackedWidget, QLabel, QHBoxLayout)
+﻿import os
+import sys
+from PyQt5.QtWidgets import (
+    QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
+    QPushButton, QStackedWidget, QLabel, QFrame
+)
 from PyQt5.QtGui import QIcon
 from PyQt5.QtCore import Qt, QSize
 from gui_views.icon_helper import qta
 from gui_views.converter_view import ConverterView
 from gui_views.carousel_view import CarouselView
 
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("TSConverter v2.0.1")
-        
-        # Path resolution for PyInstaller
-        import os, sys
+
         base_path = getattr(sys, '_MEIPASS', os.path.abspath("."))
         icon_path = os.path.join(base_path, "icon.png")
         if os.path.exists(icon_path):
             self.setWindowIcon(QIcon(icon_path))
-            
-        self.resize(900, 700)
+
+        self.resize(1020, 720)
         self.init_ui()
 
     def check_for_updates(self):
-        # Versión genérica sin consulta a servidor externo propietario.
         return
 
     def show_update_message(self, version, url):
-        msg = f'¡Hay una nueva versión disponible ({version})! <a href="{url}" style="color: #d9534f; text-decoration: underline;">Haz clic aquí para descargarla</a>'
+        msg = f'Nueva versión disponible ({version}): <a href="{url}" style="color: #0891B2; text-decoration: underline;">Descargar</a>'
         self.update_msg_label.setText(msg)
         self.update_msg_label.show()
 
     def init_ui(self):
-        # Main widget
         central_widget = QWidget()
+        central_widget.setStyleSheet("background-color: #F8FAFC;")
         self.setCentralWidget(central_widget)
-        main_layout = QVBoxLayout(central_widget)
-        
-        # Header/Navigation
-        nav_layout = QHBoxLayout()
-        nav_layout.setContentsMargins(20, 10, 20, 0)
-        self.btn_home = QPushButton(" Inicio")
-        self.btn_home.setIcon(qta.icon('mdi.home', color='#463a86'))
-        self.btn_home.setIconSize(QSize(20, 20))
-        self.btn_home.clicked.connect(lambda: self.stack.setCurrentIndex(0))
-        self.btn_home.setStyleSheet("""
+
+        root_layout = QHBoxLayout(central_widget)
+        root_layout.setContentsMargins(0, 0, 0, 0)
+        root_layout.setSpacing(0)
+
+        # Barra lateral izquierda oscura (nueva distribución)
+        sidebar = QFrame()
+        sidebar.setFixedWidth(230)
+        sidebar.setStyleSheet("""
+            QFrame {
+                background-color: #0F172A;
+                border-right: 1px solid #1E293B;
+            }
+        """)
+        sidebar_layout = QVBoxLayout(sidebar)
+        sidebar_layout.setContentsMargins(18, 24, 18, 20)
+        sidebar_layout.setSpacing(10)
+
+        brand_title = QLabel("TSConverter")
+        brand_title.setStyleSheet("font-size: 20px; font-weight: bold; color: #22D3EE; border: none;")
+        brand_sub = QLabel("v2.0.1 · MPEG-TS Studio")
+        brand_sub.setStyleSheet("font-size: 12px; color: #94A3B8; margin-bottom: 18px; border: none;")
+        sidebar_layout.addWidget(brand_title)
+        sidebar_layout.addWidget(brand_sub)
+
+        nav_btn_style = """
             QPushButton {
                 background-color: transparent;
-                color: #463a86;
-                border: 2px solid #c4bed8;
-                padding: 8px 16px;
-                border-radius: 8px;
+                color: #CBD5E1;
+                border: 1px solid transparent;
+                border-radius: 10px;
+                padding: 11px 14px;
+                text-align: left;
+                font-size: 13px;
                 font-weight: bold;
             }
             QPushButton:hover {
-                background-color: #F8F6FA;
-                border: 2px solid #9e93c1;
+                background-color: #1E293B;
+                color: #F8FAFC;
+                border: 1px solid #334155;
             }
+        """
+
+        self.btn_home = QPushButton("  Panel Principal")
+        self.btn_home.setIcon(qta.icon('mdi.view-dashboard-outline', color='#22D3EE'))
+        self.btn_home.setIconSize(QSize(18, 18))
+        self.btn_home.setStyleSheet(nav_btn_style)
+        self.btn_home.clicked.connect(lambda: self.stack.setCurrentIndex(0))
+
+        self.btn_nav_convert = QPushButton("  Conversor Mixto")
+        self.btn_nav_convert.setIcon(qta.icon('mdi.filmstrip-box-multiple', color='#22D3EE'))
+        self.btn_nav_convert.setIconSize(QSize(18, 18))
+        self.btn_nav_convert.setStyleSheet(nav_btn_style)
+        self.btn_nav_convert.clicked.connect(lambda: self.stack.setCurrentIndex(1))
+
+        self.btn_nav_carousel = QPushButton("  Carrusel Audio+Img")
+        self.btn_nav_carousel.setIcon(qta.icon('mdi.image-multiple-outline', color='#22D3EE'))
+        self.btn_nav_carousel.setIconSize(QSize(18, 18))
+        self.btn_nav_carousel.setStyleSheet(nav_btn_style)
+        self.btn_nav_carousel.clicked.connect(lambda: self.stack.setCurrentIndex(2))
+
+        sidebar_layout.addWidget(self.btn_home)
+        sidebar_layout.addWidget(self.btn_nav_convert)
+        sidebar_layout.addWidget(self.btn_nav_carousel)
+        sidebar_layout.addStretch()
+
+        spec_badge = QLabel("Salida estándar\n1080p · H.264 CBR · AAC")
+        spec_badge.setStyleSheet("""
+            font-size: 11px;
+            color: #94A3B8;
+            background-color: #1E293B;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #334155;
         """)
-        nav_layout.addWidget(self.btn_home)
-        nav_layout.addStretch()
-        
-        # Stack
+        sidebar_layout.addWidget(spec_badge)
+
+        # Área principal derecha
         self.stack = QStackedWidget()
-        
-        # Page 0: Home Menu
+
+        # Página 0: Dashboard horizontal en 2 tarjetas
         home_widget = QWidget()
         home_layout = QVBoxLayout(home_widget)
-        home_layout.setAlignment(Qt.AlignCenter)
-        home_layout.setSpacing(15)
-        
-        title = QLabel("TSConverter v2.0.1")
-        title.setStyleSheet("font-size: 38px; font-weight: bold; color: #463a86; margin-bottom: 5px;")
-        title.setAlignment(Qt.AlignCenter)
-        
-        subtitle = QLabel("Conversión multimedia profesional a Transport Stream (.TS)")
-        subtitle.setStyleSheet("font-size: 16px; font-weight: normal; color: #8c82b5; margin-bottom: 30px;")
-        subtitle.setAlignment(Qt.AlignCenter)
-        
+        home_layout.setContentsMargins(36, 36, 36, 36)
+        home_layout.setSpacing(20)
+
+        hero_title = QLabel("Conversión Multimedia a MPEG-TS")
+        hero_title.setStyleSheet("font-size: 28px; font-weight: bold; color: #0F172A;")
+        hero_sub = QLabel(
+            "Prepara flujos de transporte (.ts) listos para emisión y reproducción profesional "
+            "mediante FFmpeg, arrastrando tus archivos directamente."
+        )
+        hero_sub.setWordWrap(True)
+        hero_sub.setStyleSheet("font-size: 14px; color: #475569; margin-bottom: 10px;")
+
         self.update_msg_label = QLabel()
-        self.update_msg_label.setStyleSheet("font-size: 14px; font-weight: bold; color: #d9534f; margin-bottom: 20px; background-color: #fdf2f2; padding: 10px; border-radius: 8px; border: 1px solid #d9534f;")
-        self.update_msg_label.setAlignment(Qt.AlignCenter)
+        self.update_msg_label.setStyleSheet(
+            "font-size: 13px; font-weight: bold; color: #0E7490; background-color: #ECFEFF; "
+            "padding: 10px; border-radius: 8px; border: 1px solid #06B6D4;"
+        )
         self.update_msg_label.setOpenExternalLinks(True)
         self.update_msg_label.hide()
-        
-        def go_to_convert():
-            self.converter_view.reset_ui()
-            self.stack.setCurrentIndex(1)
-            
-        btn_goto_convert = QPushButton(" Transformar Video a .TS")
-        btn_goto_convert.setIcon(qta.icon('mdi.movie-open-play', color='#FFFFFF'))
-        btn_goto_convert.setIconSize(QSize(24, 24))
-        btn_goto_convert.setMinimumSize(320, 60)
-        btn_goto_convert.setStyleSheet("""
-            QPushButton {
-                font-size: 16px;
-                padding: 15px;
+
+        cards_row = QHBoxLayout()
+        cards_row.setSpacing(20)
+
+        card_style = """
+            QFrame {
+                background-color: #FFFFFF;
+                border: 1px solid #CBD5E1;
+                border-radius: 14px;
             }
-        """)
-        btn_goto_convert.clicked.connect(go_to_convert)
-        
-        def go_to_carousel():
-            self.carousel_view.reset_ui()
-            self.stack.setCurrentIndex(2)
-            
-        btn_goto_carousel = QPushButton(" Crear Carrusel .TS")
-        btn_goto_carousel.setIcon(qta.icon('mdi.view-carousel', color='#FFFFFF'))
-        btn_goto_carousel.setIconSize(QSize(24, 24))
-        btn_goto_carousel.setMinimumSize(320, 60)
-        btn_goto_carousel.setStyleSheet("""
+        """
+        action_btn_style = """
             QPushButton {
-                font-size: 16px;
-                padding: 15px;
+                background-color: #0E7490;
+                color: #FFFFFF;
+                border: none;
+                border-radius: 10px;
+                padding: 12px 18px;
+                font-size: 14px;
+                font-weight: bold;
             }
-        """)
-        btn_goto_carousel.clicked.connect(go_to_carousel)
-        
-        home_layout.addStretch()
-        home_layout.addWidget(title)
-        home_layout.addWidget(subtitle)
+            QPushButton:hover {
+                background-color: #0891B2;
+            }
+        """
+
+        card_convert = QFrame()
+        card_convert.setStyleSheet(card_style)
+        c1_layout = QVBoxLayout(card_convert)
+        c1_layout.setContentsMargins(24, 24, 24, 24)
+        c1_layout.setSpacing(12)
+        c1_title = QLabel("Vídeos + Imágenes a .TS")
+        c1_title.setStyleSheet("font-size: 18px; font-weight: bold; color: #0F172A; border: none;")
+        c1_desc = QLabel(
+            "Combina múltiples clips de vídeo y capturas en una única secuencia .ts "
+            "a 1080p con tasa de bits constante."
+        )
+        c1_desc.setWordWrap(True)
+        c1_desc.setStyleSheet("font-size: 13px; color: #475569; border: none;")
+        btn_convert = QPushButton("Abrir Conversor")
+        btn_convert.setStyleSheet(action_btn_style)
+        btn_convert.clicked.connect(lambda: self.stack.setCurrentIndex(1))
+        c1_layout.addWidget(c1_title)
+        c1_layout.addWidget(c1_desc)
+        c1_layout.addStretch()
+        c1_layout.addWidget(btn_convert)
+
+        card_carousel = QFrame()
+        card_carousel.setStyleSheet(card_style)
+        c2_layout = QVBoxLayout(card_carousel)
+        c2_layout.setContentsMargins(24, 24, 24, 24)
+        c2_layout.setSpacing(12)
+        c2_title = QLabel("Carrusel Audio + Imágenes")
+        c2_title.setStyleSheet("font-size: 18px; font-weight: bold; color: #0F172A; border: none;")
+        c2_desc = QLabel(
+            "Genera un carrusel visual sincronizado con pista de audio de fondo "
+            "exportado directamente a formato MPEG-TS."
+        )
+        c2_desc.setWordWrap(True)
+        c2_desc.setStyleSheet("font-size: 13px; color: #475569; border: none;")
+        btn_carousel = QPushButton("Abrir Carrusel")
+        btn_carousel.setStyleSheet(action_btn_style)
+        btn_carousel.clicked.connect(lambda: self.stack.setCurrentIndex(2))
+        c2_layout.addWidget(c2_title)
+        c2_layout.addWidget(c2_desc)
+        c2_layout.addStretch()
+        c2_layout.addWidget(btn_carousel)
+
+        cards_row.addWidget(card_convert)
+        cards_row.addWidget(card_carousel)
+
+        home_layout.addWidget(hero_title)
+        home_layout.addWidget(hero_sub)
         home_layout.addWidget(self.update_msg_label)
-        home_layout.addWidget(btn_goto_convert)
-        home_layout.addWidget(btn_goto_carousel)
+        home_layout.addLayout(cards_row)
         home_layout.addStretch()
-        
-        # Page 1: Converter
+
         self.converter_view = ConverterView()
-        
-        # Page 2: Carousel
         self.carousel_view = CarouselView()
-        
+
         self.stack.addWidget(home_widget)
         self.stack.addWidget(self.converter_view)
         self.stack.addWidget(self.carousel_view)
-        
-        main_layout.addLayout(nav_layout)
-        main_layout.addWidget(self.stack)
 
-        # Apply a modern stylesheet
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #FFFFFF; /* Blanco */
-                color: #333333; /* Texto oscuro para buena lectura */
-                font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
-                font-size: 14px;
-            }
-            QPushButton {
-                background-color: #463a86; /* Lila Oscuro */
-                color: #FFFFFF; /* Texto blanco en botones */
-                font-weight: bold;
-                border: none;
-                padding: 12px 24px;
-                border-radius: 12px; /* Contornos muy redondeados */
-            }
-            QPushButton:hover {
-                background-color: #9e93c1; /* Lila Clarito */
-            }
-            QPushButton:pressed {
-                background-color: #332a63; /* Lila muy oscuro al presionar */
-            }
-            QPushButton:disabled {
-                background-color: #d7d3e6; /* Lila apagado */
-                color: #FFFFFF;
-            }
-            QLineEdit, QTextEdit, QListWidget, QSpinBox {
-                background-color: #F8F6FA; /* Blanco ligeramente morado */
-                color: #333333;
-                border: 2px solid #c4bed8; /* Borde lila suave */
-                border-radius: 8px; /* Contornos redondeados */
-                padding: 8px;
-            }
-            QLineEdit:focus, QTextEdit:focus, QListWidget:focus, QSpinBox:focus {
-                border: 2px solid #9e93c1; /* Borde lila claro al enfocar */
-            }
-            QLabel {
-                font-weight: bold;
-                color: #463a86; /* Títulos en lila oscuro */
-                background: transparent;
-            }
-            QProgressBar {
-                border: 2px solid #c4bed8;
-                border-radius: 8px;
-                text-align: center;
-                background-color: #F8F6FA;
-                color: #463a86;
-                font-weight: bold;
-            }
-            QProgressBar::chunk {
-                background-color: #9e93c1;
-                border-radius: 6px;
-            }
-            QListWidget::item {
-                padding: 8px;
-                border-radius: 6px;
-                margin-bottom: 2px;
-                background-color: transparent;
-            }
-            QListWidget::item:hover {
-                background-color: #F0EDF5;
-                color: #463a86;
-            }
-            QListWidget::item:selected {
-                background-color: #9e93c1;
-                color: #FFFFFF;
-            }
-            QScrollBar:vertical {
-                border: none;
-                background: #F8F6FA;
-                width: 10px;
-                margin: 0px;
-                border-radius: 5px;
-            }
-            QScrollBar::handle:vertical {
-                background: #c4bed8;
-                min-height: 20px;
-                border-radius: 5px;
-            }
-            QScrollBar::handle:vertical:hover {
-                background: #9e93c1;
-            }
-            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
-                border: none;
-                background: none;
-                height: 0px;
-            }
-            QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
-                background: none;
-            }
-            
-            QScrollBar:horizontal {
-                border: none;
-                background: #F8F6FA;
-                height: 10px;
-                margin: 0px;
-                border-radius: 5px;
-            }
-            QScrollBar::handle:horizontal {
-                background: #c4bed8;
-                min-width: 20px;
-                border-radius: 5px;
-            }
-            QScrollBar::handle:horizontal:hover {
-                background: #9e93c1;
-            }
-            QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
-                border: none;
-                background: none;
-                width: 0px;
-            }
-            QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {
-                background: none;
-            }
-        """)
-
+        root_layout.addWidget(sidebar)
+        root_layout.addWidget(self.stack, 1)

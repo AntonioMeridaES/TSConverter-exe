@@ -1,4 +1,4 @@
-import os
+﻿import os
 from PyQt5.QtWidgets import QListWidget
 from PyQt5.QtCore import Qt, pyqtSignal
 

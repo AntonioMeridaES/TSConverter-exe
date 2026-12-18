@@ -1,4 +1,4 @@
-from PyQt5.QtWidgets import QWidget
+﻿from PyQt5.QtWidgets import QWidget
 from PyQt5.QtGui import QPainter, QColor, QPen, QFont
 from PyQt5.QtCore import Qt, QRectF
 
@@ -35,17 +35,17 @@ class ProgressRing(QWidget):
         painter.setPen(bg_pen)
         painter.drawArc(rect, 0, 360 * 16)
         
-        # Draw progress ring (Lila oscuro #463a86)
+        # Draw progress ring (Lila oscuro #0E7490)
         if self._max > 0:
             span_angle = int((self._value / self._max) * 360 * 16)
-            prog_pen = QPen(QColor("#463a86"), thickness)
+            prog_pen = QPen(QColor("#0E7490"), thickness)
             prog_pen.setCapStyle(Qt.RoundCap)
             painter.setPen(prog_pen)
             # Starts at 90 degrees (12 o'clock) and goes clockwise (negative angle)
             painter.drawArc(rect, 90 * 16, -span_angle)
             
         # Draw text
-        painter.setPen(QColor("#463a86"))
+        painter.setPen(QColor("#0E7490"))
         font = QFont("Segoe UI", 16, QFont.Bold)
         painter.setFont(font)
         

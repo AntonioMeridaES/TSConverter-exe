@@ -1,4 +1,4 @@
-import os
+﻿import os
 from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, 
                              QLineEdit, QPushButton, QFileDialog, QTextEdit, 
                              QListWidget, QSpinBox, QListWidgetItem, QMessageBox)
@@ -26,13 +26,13 @@ class ConverterView(QWidget):
         
         # Buttons with hierarchy
         btn_add = QPushButton(" Añadir")
-        btn_add.setIcon(qta.icon('mdi.plus', color='#463a86'))
+        btn_add.setIcon(qta.icon('mdi.plus', color='#0E7490'))
         btn_add.clicked.connect(self.add_files)
         btn_add.setStyleSheet("""
             QPushButton {
                 background-color: #F0EDF5;
-                color: #463a86;
-                border: 2px solid #c4bed8;
+                color: #0E7490;
+                border: 2px solid #CBD5E1;
                 padding: 6px 14px;
                 border-radius: 8px;
             }
@@ -42,13 +42,13 @@ class ConverterView(QWidget):
         """)
         
         btn_up = QPushButton(" Subir")
-        btn_up.setIcon(qta.icon('mdi.chevron-up', color='#463a86'))
+        btn_up.setIcon(qta.icon('mdi.chevron-up', color='#0E7490'))
         btn_up.clicked.connect(self.move_up)
         btn_up.setStyleSheet("""
             QPushButton {
                 background-color: #F0EDF5;
-                color: #463a86;
-                border: 2px solid #c4bed8;
+                color: #0E7490;
+                border: 2px solid #CBD5E1;
                 padding: 6px 14px;
                 border-radius: 8px;
             }
@@ -58,13 +58,13 @@ class ConverterView(QWidget):
         """)
         
         btn_down = QPushButton(" Bajar")
-        btn_down.setIcon(qta.icon('mdi.chevron-down', color='#463a86'))
+        btn_down.setIcon(qta.icon('mdi.chevron-down', color='#0E7490'))
         btn_down.clicked.connect(self.move_down)
         btn_down.setStyleSheet("""
             QPushButton {
                 background-color: #F0EDF5;
-                color: #463a86;
-                border: 2px solid #c4bed8;
+                color: #0E7490;
+                border: 2px solid #CBD5E1;
                 padding: 6px 14px;
                 border-radius: 8px;
             }
@@ -74,13 +74,13 @@ class ConverterView(QWidget):
         """)
         
         btn_remove = QPushButton(" Borrar")
-        btn_remove.setIcon(qta.icon('mdi.delete', color='#463a86'))
+        btn_remove.setIcon(qta.icon('mdi.delete', color='#0E7490'))
         btn_remove.clicked.connect(self.remove_file)
         btn_remove.setStyleSheet("""
             QPushButton {
                 background-color: #F0EDF5;
-                color: #463a86;
-                border: 2px solid #c4bed8;
+                color: #0E7490;
+                border: 2px solid #CBD5E1;
                 padding: 6px 14px;
                 border-radius: 8px;
             }
@@ -103,12 +103,12 @@ class ConverterView(QWidget):
         
         self.dur_value = 5
         self.btn_dur_minus = QPushButton()
-        self.btn_dur_minus.setIcon(qta.icon('mdi.minus', color='#463a86'))
+        self.btn_dur_minus.setIcon(qta.icon('mdi.minus', color='#0E7490'))
         self.btn_dur_minus.setFixedSize(36, 36)
         self.btn_dur_minus.setStyleSheet("""
             QPushButton {
                 background-color: #F0EDF5;
-                border: 2px solid #c4bed8;
+                border: 2px solid #CBD5E1;
                 border-radius: 18px;
             }
             QPushButton:hover {
@@ -120,15 +120,15 @@ class ConverterView(QWidget):
         self.lbl_dur_value = QLabel(str(self.dur_value))
         self.lbl_dur_value.setAlignment(Qt.AlignCenter)
         self.lbl_dur_value.setFixedSize(36, 36)
-        self.lbl_dur_value.setStyleSheet("background-color: #F8F6FA; border: 2px solid #c4bed8; border-radius: 4px; font-weight: bold; font-size: 16px;")
+        self.lbl_dur_value.setStyleSheet("background-color: #ECFEFF; border: 2px solid #CBD5E1; border-radius: 4px; font-weight: bold; font-size: 16px;")
         
         self.btn_dur_plus = QPushButton()
-        self.btn_dur_plus.setIcon(qta.icon('mdi.plus', color='#463a86'))
+        self.btn_dur_plus.setIcon(qta.icon('mdi.plus', color='#0E7490'))
         self.btn_dur_plus.setFixedSize(36, 36)
         self.btn_dur_plus.setStyleSheet("""
             QPushButton {
                 background-color: #F0EDF5;
-                border: 2px solid #c4bed8;
+                border: 2px solid #CBD5E1;
                 border-radius: 18px;
             }
             QPushButton:hover {
@@ -148,13 +148,13 @@ class ConverterView(QWidget):
         self.output_edit.setPlaceholderText("Ruta de salida (.ts)...")
         self.output_edit.setReadOnly(True)
         btn_browse_out = QPushButton(" Buscar")
-        btn_browse_out.setIcon(qta.icon('mdi.folder-search', color='#463a86'))
+        btn_browse_out.setIcon(qta.icon('mdi.folder-search', color='#0E7490'))
         btn_browse_out.clicked.connect(self.browse_output)
         btn_browse_out.setStyleSheet("""
             QPushButton {
                 background-color: #F0EDF5;
-                color: #463a86;
-                border: 2px solid #c4bed8;
+                color: #0E7490;
+                border: 2px solid #CBD5E1;
                 padding: 8px 16px;
                 border-radius: 8px;
             }
@@ -171,11 +171,11 @@ class ConverterView(QWidget):
         self.log_text.setReadOnly(True)
         self.log_text.setStyleSheet("""
             QTextEdit {
-                background-color: #F8F6FA;
+                background-color: #ECFEFF;
                 color: #333333;
                 font-family: 'Consolas', 'Courier New', monospace;
                 font-size: 13px;
-                border: 2px solid #c4bed8;
+                border: 2px solid #CBD5E1;
                 border-radius: 8px;
                 padding: 10px;
             }
@@ -198,7 +198,7 @@ class ConverterView(QWidget):
         self.btn_open_result.hide()
         self.btn_open_result.setStyleSheet("""
             QPushButton {
-                background-color: #463a86;
+                background-color: #0E7490;
                 color: white;
                 border: none;
                 padding: 10px 16px;
@@ -216,7 +216,7 @@ class ConverterView(QWidget):
         self.btn_play_result.hide()
         self.btn_play_result.setStyleSheet("""
             QPushButton {
-                background-color: #463a86;
+                background-color: #0E7490;
                 color: white;
                 border: none;
                 padding: 10px 16px;
@@ -320,7 +320,7 @@ class ConverterView(QWidget):
                     pass
                 
                 item.setText(f"{os.path.basename(f)}{duration_str}")
-                item.setIcon(qta.icon("mdi.image" if is_image else "mdi.movie", color="#463a86"))
+                item.setIcon(qta.icon("mdi.image" if is_image else "mdi.movie", color="#0E7490"))
                 item.setData(Qt.UserRole, f)
                 self.file_list.addItem(item)
             
